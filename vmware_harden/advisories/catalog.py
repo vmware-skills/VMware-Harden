@@ -49,7 +49,7 @@ def _cache_stamp() -> tuple[str, int, int, int] | None:
     path = cache_path()
     try:
         st = path.stat()
-    except OSError:
+    except FileNotFoundError:
         return None
     return str(path), st.st_ino, st.st_size, st.st_mtime_ns
 
@@ -61,26 +61,30 @@ def load_catalog() -> Catalog:
     picks up a refresh written by another process on its next call, without a
     restart.
     """
-    cat = _load(_cache_stamp())
+    try:
+        stamp = _cache_stamp()
+    except OSError:
+        return _load(None).model_copy(update={
+            "cache_health": "failed",
+            "cache_reason": "Refresh cache inaccessible; shipped catalog retained",
+        })
+    cat = _load(stamp)
     status = cache_path().with_name("advisories-refresh-status.json")
-    if status.exists():
-        try:
-            row = json.loads(status.read_text(encoding="utf-8"))
-            if row.get("status") == "failed":
-                return cat.model_copy(
-                    update={
-                        "cache_health": "failed",
-                        "cache_reason": ("Last enrichment refresh failed; "
-                                         "prior catalog/cache retained"),
-                    }
-                )
-        except (OSError, ValueError, AttributeError):
-            return cat.model_copy(
-                update={
-                    "cache_health": "failed",
-                    "cache_reason": "Refresh status unreadable; prior catalog retained",
-                }
-            )
+    try:
+        status.stat()
+        row = json.loads(status.read_text(encoding="utf-8"))
+        if row.get("status") == "failed":
+            return cat.model_copy(update={
+                "cache_health": "failed",
+                "cache_reason": "Last enrichment refresh failed; prior catalog/cache retained",
+            })
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, AttributeError):
+        return cat.model_copy(update={
+            "cache_health": "failed",
+            "cache_reason": "Refresh status unreadable; prior catalog retained",
+        })
     return cat
 
 

@@ -77,6 +77,36 @@ def test_failed_refresh_status_survives_reader(tmp_path, monkeypatch):
     assert mod.load_catalog().cache_health == "failed"
 
 
+@pytest.mark.parametrize("filename", ["cache.json", "advisories-refresh-status.json"])
+def test_catalog_survives_inaccessible_refresh_file(tmp_path, monkeypatch, filename):
+    from pathlib import Path
+
+    from vmware_harden.advisories import catalog as mod
+
+    cache = tmp_path / "cache.json"
+    expected = mod.load_shipped_catalog()
+    monkeypatch.setattr(mod, "cache_path", lambda: cache)
+    mod.reset_cache()
+    assert mod.load_catalog().cache_health == "not_loaded"
+
+    inaccessible = tmp_path / filename
+    original_stat = Path.stat
+
+    def stat(path, *args, **kwargs):
+        if path == inaccessible:
+            raise PermissionError("sensitive test detail")
+        return original_stat(path, *args, **kwargs)
+
+    with monkeypatch.context() as scope:
+        scope.setattr(Path, "stat", stat)
+        actual = mod.load_catalog()
+    assert actual.cache_health == "failed"
+    assert "sensitive test detail" not in actual.cache_reason
+    assert actual.advisories == expected.advisories
+    assert actual.as_of == expected.as_of
+    assert not cache.exists()
+
+
 @pytest.mark.parametrize("when", [None, "unknown", "not-a-time"])
 def test_exposure_missing_provenance_never_fixed(when):
     cat = load_shipped_catalog()
