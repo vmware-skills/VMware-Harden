@@ -253,10 +253,12 @@ fixed or other-product CVEs do not contribute to that node's KEV flag. Each rule
 the advisory's severity. Verdicts describe build exposure; guest configuration and
 exploitability require separate evidence. Missing mappings remain unknown.
 
-The advisory coverage boundary remains **2026-10-19**. Shipped KEV flags were checked
-against CISA snapshot **2026.11.06** on 2026-11-08; their provenance is separate from a
-user's optional online refresh. Updating an entry does not imply that every newer
-advisory has been added.
+The advisory coverage boundary is **2026-12-12**. Two response matrices (VMSA-2020-0023
+and VMSA-2024-0013) were read on that date and their ESXi fixes added from the build
+printed in the matrix, confirmed on the matching release-notes build line; the Broadcom
+build-number KB was unreadable. Shipped KEV flags were rechecked against CISA snapshot
+**2026.12.11** on 2026-12-12; their provenance is separate from a user's optional online
+refresh. Updating these entries does not imply that every newer advisory has been added.
 
 **Optional refresh.** `vmware-harden advisories update` downloads the CISA KEV feed (and, with
 `--nvd`, NVD scores) into `~/.vmware-harden/advisories-cache.json`, which the catalog loader

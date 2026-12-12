@@ -217,8 +217,10 @@ vmware-harden report --format csv > vmsa.csv
 并提供 `max_affected_cvss`；已修复或属于其他产品的 CVE 不会影响该节点的 KEV 标记。规则仍使用公告本身的严重级别。
 结论描述 build 暴露面；客户机配置和可利用性需要额外证据。缺少映射仍返回未知。
 
-公告覆盖边界仍为 **2026-10-19**。随包 KEV 标记于 2026-11-08 对照 CISA **2026.11.06** 快照核查，
-其来源与用户可选的在线刷新分开记录。更新单条公告不意味着已经收录之后的所有公告。
+公告覆盖边界为 **2026-12-12**。当天直接读取 VMSA-2020-0023 与 VMSA-2024-0013 两份响应矩阵，
+按矩阵明确给出的 build 补入其 ESXi 修复，并用对应的 release notes build 行复核；Broadcom build
+知识库当时不可读。随包 KEV 标记于 2026-12-12 对照 CISA **2026.12.11** 快照核查，
+其来源与用户可选的在线刷新分开记录。更新这些条目不意味着已经收录之后的所有公告。
 
 **可选的在线刷新。** `vmware-harden advisories update` 下载 CISA KEV 清单（加 `--nvd` 时还下载 NVD 评分），写入
 `~/.vmware-harden/advisories-cache.json`，由目录加载器叠加：KEV 标记只增不减，CVSS 只补缺失值，修复版本永远不从这里取。
