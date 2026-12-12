@@ -77,3 +77,9 @@ This report is not proof of runtime protection or complete vulnerability coverag
 Harden's additive `security_posture` separates exposure, mitigation, patch and baseline. `list_violations` accepts summary/standard/full depth; every projection retains states, dates, source health and gaps. CLI JSON/text/CSV carry catalog limitations; existing historical evidence is preserved. Production report readers do not supply verified control/process evidence, so mitigation/patch remain unknown. Only explicitly verified internal evidence may classify an independent fact; task success, configured mode, a build string or baseline pass never establishes a running fix.
 
 Unreadable enrichment cache or a recorded failed enrichment update keeps prior catalog/cache data and exposes failure health. A failed update records only local non-secret status; it does not replace the old cache or perform another request. No automatic VMSA publishing pipeline is provided. Real host/permissions/data flow/LivePatch validation remains NOT_TESTED; offline tests are separate evidence.
+
+### HyperArmor fleet context (SP-4, CLI only)
+
+`vmware-harden report hyperarmor-context <summary.json>` reads a **local** deployment summary produced by vmware-monitor 2.7.0 or newer and adds it to the posture record as `hyperarmor_context`. It makes no network calls and does not contact vCenter, the Twin database or the Monitor process.
+
+The input is always `verification: "unverified_input"`. Agent rollout and enrollment counts are fleet context only: they never become asset facts, compliance verdicts or mitigation evidence, and all posture facts remain `unknown`. Invalid or internally inconsistent summaries are rejected instead of being rounded or defaulted. This adds no MCP tool; the server still exposes eight.

@@ -1,3 +1,9 @@
+## Unreleased — HyperArmor fleet context (CLI only)
+
+Add `vmware-harden report hyperarmor-context <summary.json>`. It reads a local deployment summary produced by vmware-monitor 2.7.0 or newer, performs no network access, and attaches the counts to the posture record as `hyperarmor_context`. The source is always `unverified_input`: rollout and enrollment counts are context only and never become asset facts, compliance verdicts or mitigation evidence; every posture fact stays `unknown`. Invalid or internally inconsistent summaries are rejected. This adds no MCP tool and does not change the eight-tool server surface.
+
+中文：新增 `vmware-harden report hyperarmor-context <summary.json>`，读取由 vmware-monitor 2.7.0 或更新版本生成的本地部署摘要，不联网，并作为 `hyperarmor_context` 附加到态势记录。来源始终为 `unverified_input`：安装/注册计数仅为上下文，永不升级为资产事实、合规结论或缓解证据，所有态势事实保持 `unknown`。非法或合计不一致的摘要会被拒绝。不新增 MCP 工具，8 个工具的 server 面不变。
+
 ## v1.20.2 (2026-12-12) — Security posture and unverified advisory drafts
 
 Separate exposure, mitigation, patch and baseline evidence; preserve failed cache health and provide unverified KEV draft discovery. No new verified vendor response matrix.

@@ -468,6 +468,23 @@ away) appear falsely clean. Agents should treat a violation whose node
 renders as `[orphan]` as a deleted-node finding worth surfacing to the
 user. See CLAUDE.md 踩坑 #29.
 
+### HyperArmor fleet context is CLI-only and unverified (SP-4)
+
+`vmware-harden report hyperarmor-context <summary.json>` reads a local
+deployment summary produced by vmware-monitor (2.7.0 or newer) and attaches it
+to the posture record as `hyperarmor_context`. It performs no network access and
+does not contact vCenter or the Monitor process.
+
+The source is always labelled `verification: "unverified_input"`. Counts such as
+installed/not-installed agents and enrollment state are **fleet context only**:
+they cannot be promoted to asset facts, compliance verdicts or mitigation
+evidence, and all four posture facts remain `unknown`. A summary whose groups do
+not add up to the reported hypervisor total is rejected rather than rounded or
+defaulted.
+
+This projection adds no MCP tool: the server keeps its eight-tool surface. It
+does not change `list_violations`, `scan_target` or the Twin database.
+
 ---
 
 ## Tool 7: `list_stig_controls`

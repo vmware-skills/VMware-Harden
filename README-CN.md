@@ -77,3 +77,9 @@ Agent 宿主安装见本模块的[配置指南](https://github.com/vmware-skills
 Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`list_violations` summary/standard/full均保留状态、时间、源健康与缺口。CLI JSON/text/CSV带目录限制，不改旧历史证据。生产报告没有verified控制/进程证据输入，缓解/补丁保持unknown；仅明确核实的内部证据可判独立事实，任务成功/配置模式/build字符串/基线pass均不证明补丁正在运行。
 
 坏富化cache或已记录失败更新保旧目录/cache并暴露失败健康。更新失败只记录本地非秘密状态，不覆盖旧cache或多发请求。不提供自动VMSA发布流程。真实host/权限/数据流/LivePatch仍NOT_TESTED，离线测试分列。
+
+### HyperArmor 机群上下文（SP-4，仅 CLI）
+
+`vmware-harden report hyperarmor-context <summary.json>` 读取由 vmware-monitor 2.7.0 或更新版本生成的**本地**部署摘要，并将其作为 `hyperarmor_context` 附加到态势记录。该命令不联网，也不连接 vCenter、Twin 数据库或 Monitor 进程。
+
+输入始终标记 `verification: "unverified_input"`。agent 安装与注册计数仅为机群上下文，永不升级为资产事实、合规结论或缓解证据，所有态势事实保持 `unknown`。非法或内部合计不一致的摘要会被拒绝，不做取整或默认值。本功能不新增 MCP 工具，server 仍为 8 个。
