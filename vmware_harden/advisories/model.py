@@ -144,3 +144,7 @@ class Catalog(BaseModel):
     #: CISA KEV catalog version it read. None means the shipped catalog alone.
     kev_refreshed_at: datetime | None = None
     kev_catalog_version: str | None = None
+
+    #: Actual local enrichment-cache loading health; not VMSA matrix freshness.
+    cache_health: Literal["not_loaded", "ok", "failed"] = "not_loaded"
+    cache_reason: str | None = None

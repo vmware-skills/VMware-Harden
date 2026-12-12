@@ -1,6 +1,7 @@
 """`vmware-harden advisories` — inspect and (optionally) refresh the VMSA catalog."""
 
 import http.client
+import json
 import time
 import urllib.error
 import urllib.request
@@ -9,6 +10,7 @@ import typer
 from vmware_policy import audited, cli_local
 
 from vmware_harden.advisories import catalog as catalog_mod
+from vmware_harden.advisories.draft import draft_entries, load_cached_kev
 from vmware_harden.advisories.refresh import MAX_BODY_BYTES, RefreshError, refresh
 
 app = typer.Typer(no_args_is_help=True)
@@ -77,10 +79,26 @@ def update_cmd(
     except (RefreshError, OSError) as e:
         # OSError here is the cache write (disk full, permissions): the temp
         # file is removed and the previous cache stands.
+        # A separate non-secret status never overwrites the previous enrichment data.
+        from datetime import datetime, timezone
+
+        from vmware_harden.advisories.refresh import _write_atomic
+
+        try:
+            _write_atomic(
+                path.with_name("advisories-refresh-status.json"),
+                {"status": "failed", "observed_at": datetime.now(timezone.utc).isoformat()},
+            )
+        except OSError:
+            typer.echo("Could not retain refresh-failure status.", err=True)
         typer.echo(
             f"Catalog not refreshed: {e}. The previous cache, if any, is unchanged.", err=True
         )
         raise typer.Exit(code=1) from e
+    try:
+        path.with_name("advisories-refresh-status.json").unlink(missing_ok=True)
+    except OSError:
+        typer.echo("Refresh succeeded but previous failure status could not be cleared.", err=True)
     catalog_mod.reset_cache()
 
     typer.echo(f"Refreshed: CISA KEV {result.kev_catalog_version} → {result.cache_path}")
@@ -102,6 +120,44 @@ def update_cmd(
             f"  ({result.kev_other_vmware} other VMware/Broadcom KEV entries are for products "
             "this catalog does not judge, e.g. Spring or Aria.)"
         )
+
+
+@app.command("drafts")
+@cli_local("reads the local advisory refresh cache; no network or remote access")
+def drafts_cmd() -> None:
+    """List KEV CVEs with no catalogued advisory and emit unverified draft skeletons.
+
+    Reads only the cache written by ``advisories update``. Drafts carry no
+    fixed version, affected line or response matrix, and are never added to the
+    catalog, so an existing report verdict for them stays unknown.
+    """
+    cat = catalog_mod.load_catalog()
+    try:
+        cached = load_cached_kev(catalog_mod.cache_path())
+    except (OSError, ValueError, TypeError) as e:
+        typer.echo(
+            f"No usable refresh cache ({type(e).__name__}): {e}. "
+            "Run `vmware-harden advisories update` first; no drafts were created.",
+            err=True,
+        )
+        raise typer.Exit(code=1) from e
+    drafts = draft_entries(cat, cached.rows)
+    typer.echo(
+        json.dumps(
+            {
+                "status": "unverified",
+                "catalog_as_of": cat.as_of.isoformat(),
+                "kev_catalog_version": cached.catalog_version,
+                "kev_fetched_at": cached.fetched_at,
+                "catalog_cache_health": cat.cache_health,
+                "count": len(drafts),
+                "cves": [d["cve"] for d in drafts],
+                "drafts": drafts,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
 
 
 @app.command("show")
