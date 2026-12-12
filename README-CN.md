@@ -72,7 +72,7 @@ Agent 宿主安装见本模块的[配置指南](https://github.com/vmware-skills
 
 ## 本地安全态势候选（SP-1/2/3）
 
-未发布本地候选，不是运行或完整漏洞覆盖结果。VMSA目录仍截至2026-10-19；未核得新官方响应矩阵，不编修复行，KEV/CVSS富化不推进该日期。保留matcher历史证据，另将未核时间区间/失败源的当前暴露标未知。覆盖列表仅目录条目/分支，不代表全公告或全资产，未知分母为null。
+未发布本地候选，不是运行或完整漏洞覆盖结果。随包VMSA目录已于2026-12-12核对：直接读取VMSA-2020-0023与VMSA-2024-0013两份响应矩阵，并按矩阵明确给出的build补入其ESXi修复，同时用对应的release notes build行复核。Broadcom build知识库当时不可读，因此这些build并非取自该库。KEV标记已对照CISA 2026.12.11快照复核。KEV/CVSS富化不推进目录日期。这不是完整公告源复查。保留matcher历史证据，另将未核时间区间/失败源的当前暴露标未知。覆盖列表仅目录条目/分支，不代表全公告或全资产，未知分母为null。
 
 Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`list_violations` summary/standard/full均保留状态、时间、源健康与缺口。CLI JSON/text/CSV带目录限制，不改旧历史证据。生产报告没有verified控制/进程证据输入，缓解/补丁保持unknown；仅明确核实的内部证据可判独立事实，任务成功/配置模式/build字符串/基线pass均不证明补丁正在运行。
 

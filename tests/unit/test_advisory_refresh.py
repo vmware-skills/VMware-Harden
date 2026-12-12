@@ -389,7 +389,7 @@ def test_catalog_date_unchanged_by_overlay():
         shipped,
         {"fetched_at": "2026-10-19T00:00:00+00:00", "kev": {"catalog_version": "v", "cves": []}},
     )
-    assert out.as_of == shipped.as_of == date(2026, 10, 19)
+    assert out.as_of == shipped.as_of == date(2026, 12, 12)
 
 
 def test_a_challenge_page_is_named_as_such_not_as_bad_json():
