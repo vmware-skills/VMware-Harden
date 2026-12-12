@@ -65,14 +65,14 @@ def test_failed_cache_preserves_catalog(tmp_path, monkeypatch):
     failed = mod.load_catalog()
     assert failed.advisories == old.advisories and failed.as_of == old.as_of
     assert catalog_coverage(failed)["source_health"] == "failed"
-    assert path.read_text() == "{bad"
+    assert path.read_text(encoding="utf-8") == "{bad"
 
 
 def test_failed_refresh_status_survives_reader(tmp_path, monkeypatch):
     from vmware_harden.advisories import catalog as mod
 
     monkeypatch.setattr(mod, "cache_path", lambda: tmp_path / "cache.json")
-    (tmp_path / "advisories-refresh-status.json").write_text(json.dumps({"status": "failed"}))
+    (tmp_path / "advisories-refresh-status.json").write_text(json.dumps({"status": "failed"}), encoding="utf-8")
     mod.reset_cache()
     assert mod.load_catalog().cache_health == "failed"
 
