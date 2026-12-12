@@ -80,6 +80,10 @@ Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`li
 
 ### HyperArmor 机群上下文（SP-4，仅 CLI）
 
-`vmware-harden report hyperarmor-context <summary.json>` 读取由 vmware-monitor 2.7.0 或更新版本生成的**本地**部署摘要，并将其作为 `hyperarmor_context` 附加到态势记录。该命令不联网，也不连接 vCenter、Twin 数据库或 Monitor 进程。
+`vmware-harden report hyperarmor-context <summary.json>` 读取由 vmware-monitor 2.7.0 或更新版本生成的**本地**部署摘要，输出一条**新建**的态势记录（四项 facts 均为 `unknown`，`target` 与 `observed_at` 为空），并将计数作为 `hyperarmor_context` 附加；它不会合并进或替换既有扫描记录。该命令不联网，也不连接 vCenter、Twin 数据库或 Monitor 进程。输出固定为 JSON，没有 `--format` 选项，传入该选项会以 2 退出。
 
-输入始终标记 `verification: "unverified_input"`。agent 安装与注册计数仅为机群上下文，永不升级为资产事实、合规结论或缓解证据，所有态势事实保持 `unknown`。非法或内部合计不一致的摘要会被拒绝，不做取整或默认值。本功能不新增 MCP 工具，server 仍为 8 个。
+生产者命令：`vmware-monitor hyperarmor-summary --target <console-alias>`。Monitor 需为该别名配置 `hyperarmor_consoles` 条目，包含 `url`、`ca_file`、`token_env` 与 `environment`。
+
+输出中的 `catalog_coverage` 来自本机安装的 Harden 包，不是对本次机群输入的验证。
+
+输入始终标记 `verification: "unverified_input"`。agent 安装与注册计数仅为机群上下文，永不升级为资产事实、合规结论或缓解证据，所有态势事实保持 `unknown`。非法或内部合计不一致的摘要会被拒绝，不做取整或默认值。本功能不新增 MCP 工具，server 仍为 8 个。同一批次的发布顺序：先发 vmware-monitor 2.7.0，再发本 Harden 改动。

@@ -80,6 +80,10 @@ Unreadable enrichment cache or a recorded failed enrichment update keeps prior c
 
 ### HyperArmor fleet context (SP-4, CLI only)
 
-`vmware-harden report hyperarmor-context <summary.json>` reads a **local** deployment summary produced by vmware-monitor 2.7.0 or newer and adds it to the posture record as `hyperarmor_context`. It makes no network calls and does not contact vCenter, the Twin database or the Monitor process.
+`vmware-harden report hyperarmor-context <summary.json>` reads a **local** deployment summary produced by vmware-monitor 2.7.0 or newer. It prints a **new** posture record — all four facts `unknown`, with empty `target` and `observed_at` — and attaches the counts as `hyperarmor_context`. It does not merge into, or replace, an existing scan record. The command makes no network calls and does not contact vCenter, the Twin database or the Monitor process. Output is always JSON; there is no `--format` option, and passing one exits 2.
 
-The input is always `verification: "unverified_input"`. Agent rollout and enrollment counts are fleet context only: they never become asset facts, compliance verdicts or mitigation evidence, and all posture facts remain `unknown`. Invalid or internally inconsistent summaries are rejected instead of being rounded or defaulted. This adds no MCP tool; the server still exposes eight.
+Producer command: `vmware-monitor hyperarmor-summary --target <console-alias>`. Monitor needs a `hyperarmor_consoles` entry for that alias with `url`, `ca_file`, `token_env` and `environment`.
+
+`catalog_coverage` in the output is read from the Harden package installed on this host; it is not validation of the supplied fleet summary.
+
+The input is always `verification: "unverified_input"`. Agent rollout and enrollment counts are fleet context only: they never become asset facts, compliance verdicts or mitigation evidence, and all posture facts remain `unknown`. Invalid or internally inconsistent summaries are rejected instead of being rounded or defaulted. This adds no MCP tool; the server still exposes eight. Release order for the same batch: publish vmware-monitor 2.7.0 first, then this Harden change.

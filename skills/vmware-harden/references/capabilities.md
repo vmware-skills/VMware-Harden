@@ -471,9 +471,18 @@ user. See CLAUDE.md 踩坑 #29.
 ### HyperArmor fleet context is CLI-only and unverified (SP-4)
 
 `vmware-harden report hyperarmor-context <summary.json>` reads a local
-deployment summary produced by vmware-monitor (2.7.0 or newer) and attaches it
-to the posture record as `hyperarmor_context`. It performs no network access and
-does not contact vCenter or the Monitor process.
+deployment summary produced by vmware-monitor (2.7.0 or newer). It prints a
+**new** posture record — all four facts `unknown`, with empty `target` and
+`observed_at` — and attaches the counts as `hyperarmor_context`; it does not
+merge into or replace an existing scan record. It performs no network access and
+does not contact vCenter or the Monitor process. Output is always JSON; there is
+no `--format` option, and passing one exits 2.
+
+Producer command: `vmware-monitor hyperarmor-summary --target <console-alias>`.
+Monitor requires a `hyperarmor_consoles` entry for that alias with `url`,
+`ca_file`, `token_env` and `environment`. The `catalog_coverage` in the output
+comes from the Harden package installed on this host, not from validation of the
+supplied fleet summary.
 
 The source is always labelled `verification: "unverified_input"`. Counts such as
 installed/not-installed agents and enrollment state are **fleet context only**:
@@ -483,7 +492,8 @@ not add up to the reported hypervisor total is rejected rather than rounded or
 defaulted.
 
 This projection adds no MCP tool: the server keeps its eight-tool surface. It
-does not change `list_violations`, `scan_target` or the Twin database.
+does not change `list_violations`, `scan_target` or the Twin database. In the
+same release batch, publish vmware-monitor 2.7.0 before this Harden change.
 
 ---
 
