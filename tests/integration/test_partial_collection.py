@@ -168,6 +168,42 @@ class TestOneCollectorFails:
         assert "dfw_rule" in json.dumps(result["uncollected"])
         assert "not collected" in (result["note"] or "")
 
+    def test_the_note_is_bounded_but_the_reason_is_not_lost(self, tmp_path, monkeypatch):
+        """A remote error body must not decide how much context the agent has.
+
+        The note concatenated every collector reason into one string (834
+        characters measured on a real scan), and the reason quotes the remote's
+        answer verbatim. The summary is now capped; the complete reason stays in
+        the structured `uncollected` entry, which is where a reader who needs it
+        should look.
+        """
+        from vmware_harden.mcp import tools
+
+        db = str(tmp_path / "mcp-long.duckdb")
+        monkeypatch.setattr(tools, "_DB_PATH", Path(db))
+        payload = "remote body " + "x" * 380 + " TAILMARK"
+        with (
+            patch("vmware_harden.collectors.hosts._fetch_hosts", return_value=HOSTS),
+            patch("vmware_harden.collectors.vms._fetch_vms", return_value=VMS),
+            patch(
+                "vmware_harden.collectors.datastores._fetch_datastores",
+                return_value=DATASTORES,
+            ),
+            patch(
+                "vmware_harden.collectors.dfw._fetch_dfw",
+                side_effect=RuntimeError(payload),
+            ),
+        ):
+            result = tools.scan_target(target="lab", baseline="dengbao-2.0-level3-vmware")
+
+        note = result["note"] or ""
+        assert len(note) <= 600, f"note is {len(note)} chars"
+        assert "not collected" in note
+        assert "TAILMARK" not in note, "the bounded summary lost its bound"
+        assert "TAILMARK" in result["uncollected"][0]["reason"], (
+            "the full reason is what the structured field is for"
+        )
+
 
 @pytest.mark.integration
 def test_a_scan_whose_every_collector_fails_still_fails(tmp_path: Path):

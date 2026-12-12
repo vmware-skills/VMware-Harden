@@ -291,6 +291,127 @@ def get_baseline_rules(baseline_id: str) -> dict:
     return paginated(rules, total=len(rules))
 
 
+#: `scan_target`'s `note` is a convenience summary: the complete lists live in
+#: `coverage`, `drift_scope` and `uncollected`. Bound it so a verbose — or
+#: hostile, since collector failure text can quote a remote error body — reason
+#: cannot fill the model's context. The measured worst case was 834 characters
+#: before this was split into bounded sections.
+_SCAN_NOTE_MAX_CHARS = 600
+_SCAN_NOTE_SECTION_CHARS = 220
+_SCAN_NOTE_MAX_ITEMS = 6
+_SCAN_NOTE_MAX_REASON_CHARS = 120
+
+
+def _short_items(values) -> str:
+    """Sorted comma list capped at `_SCAN_NOTE_MAX_ITEMS`, with the rest counted."""
+    ordered = sorted(str(v) for v in values)
+    shown = ", ".join(ordered[:_SCAN_NOTE_MAX_ITEMS])
+    hidden = len(ordered) - _SCAN_NOTE_MAX_ITEMS
+    return f"{shown} (+{hidden} more)" if hidden > 0 else shown
+
+
+def _clamp_text(text: str, limit: int) -> str:
+    """Collapse whitespace and cut on a character boundary, never mid-word."""
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def _bounded_note(parts: list[str | None]) -> str | None:
+    """Join sections under a hard cap; each section keeps its leading claim."""
+    sections = [
+        _clamp_text(part, _SCAN_NOTE_SECTION_CHARS) for part in parts if part and part.strip()
+    ]
+    note = " ".join(sections)
+    if not note:
+        return None
+    return _clamp_text(note, _SCAN_NOTE_MAX_CHARS)
+
+
+def _uncollected_note(uncollected: list[dict]) -> str | None:
+    if not uncollected:
+        return None
+    types = sorted({t for entry in uncollected for t in entry.get("node_types", [])})
+    reasons = _short_items(
+        _clamp_text(
+            f"{entry.get('collector', 'collector')}: {entry.get('reason', '')}",
+            _SCAN_NOTE_MAX_REASON_CHARS,
+        )
+        for entry in uncollected
+    )
+    return (
+        f"{_short_items(types)} was not collected ({reasons}), so every rule over "
+        "those types is undetermined, not compliant. Full reasons are in `uncollected`."
+    )
+
+
+def _drift_note(scope: dict | None) -> str | None:
+    if not scope:
+        return None
+    parts: list[str] = []
+    if scope.get("not_compared"):
+        parts.append(
+            f"Not compared: {_short_items(scope['not_compared'])} — this scan did not "
+            "collect them, so whether those nodes changed is unknown."
+        )
+    if scope.get("unconcluded"):
+        parts.append(
+            f"Collected but 0 rows returned: {_short_items(scope['unconcluded'])} — "
+            "an empty answer is not proof of an empty estate, so removals were not concluded."
+        )
+    if scope.get("first_real_read"):
+        parts.append(
+            f"First read with rows for: {_short_items(scope['first_real_read'])} — "
+            "earlier reads returned 0 rows, so no change is claimed."
+        )
+    if scope.get("no_base_in_window"):
+        parts.append(
+            f"No base found for {_short_items(scope['no_base_in_window'])} in the "
+            f"{scope.get('searched_snapshots', 0)} prior scans searched, and older scans "
+            "were not read — whether they were ever collected cannot be told from here."
+        )
+    if scope.get("first_seen"):
+        parts.append(f"First scan to collect: {_short_items(scope['first_seen'])}.")
+    return " ".join(parts) or None
+
+
+def _coverage_note(cov) -> str | None:
+    """The coverage warning without its unbounded lists of rules and nodes."""
+    parts: list[str] = []
+    if not cov.tracked:
+        parts.append(
+            "This snapshot predates coverage tracking — how many of its rules could "
+            "actually be evaluated is unknown. Re-scan to find out."
+        )
+    if not cov.node_tracked:
+        parts.append(
+            "This snapshot records which rules could be evaluated but not which nodes "
+            "each rule could judge. Re-scan to find out."
+        )
+    if cov.undetermined:
+        parts.append(
+            f"{cov.undetermined} of {cov.total} rules could not be evaluated, so their "
+            "result is unknown, not compliant "
+            "(per-rule reasons are in coverage.undetermined_rules)."
+        )
+    if cov.rules_without_targets:
+        parts.append(
+            f"{len(cov.rules_without_targets)} rule(s) ran but found no node of the type "
+            "they check, so they judged nothing."
+        )
+    if cov.unmeasured_nodes:
+        parts.append(
+            f"{len(cov.unmeasured_nodes)} node(s) supplied no measurement at all, so no "
+            "rule judged them in either direction."
+        )
+    if cov.node_checks_undetermined:
+        parts.append(
+            f"{cov.node_checks_undetermined} of {cov.node_checks_total} per-node checks "
+            f"could not be made across {cov.nodes_affected} node(s), so those nodes are "
+            "unknown rather than compliant (details are in coverage.undetermined_node_checks)."
+        )
+    return " ".join(parts) or None
+
+
 @vmware_tool(risk_level="medium")
 def scan_target(
     target: str, baseline: str = "cis-vmware-esxi-8.0-subset"
@@ -330,21 +451,22 @@ def scan_target(
         # its node types are undetermined, and the scan says so here rather than
         # leaving "violations: 0" to be read as a clean firewall.
         covered_types, uncollected = twin.collection_record(snap_id)
-        note = cov.summary_line() or None
         # The agent that ran the scan is the one acting on it, so it gets the
         # same drift scope `list_drift_events` reports — the release notes said
         # so before the code did (independent review, 2026-09-16).
         scope = twin.diff_scope_record(snap_id)
-        if scope and scope.get("note"):
-            note = f"{scope['note']} {note}" if note else scope["note"]
-        if uncollected:
-            types = sorted({t for entry in uncollected for t in entry["node_types"]})
-            gap = (
-                f"{', '.join(types)} was not collected "
-                f"({'; '.join(e['reason'] for e in uncollected)}), so every rule over "
-                f"those types is undetermined, not compliant."
-            )
-            note = f"{gap} {note}" if note else gap
+        # Each section keeps its leading claim, and the full lists stay in the
+        # structured fields below. The note used to concatenate every gap reason
+        # and every scope list with no bound (834 characters measured on a real
+        # scan), which lets a remote error body control how much context the
+        # agent has left.
+        note = _bounded_note(
+            [
+                _uncollected_note(uncollected),
+                _drift_note(scope),
+                _coverage_note(cov),
+            ]
+        )
         return {
             "snapshot_id": snap_id,
             "target": target,
