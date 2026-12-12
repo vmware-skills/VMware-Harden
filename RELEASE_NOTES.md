@@ -1614,6 +1614,6 @@ vmware-harden scan --target <vc> --baseline cis-vmware-esxi-8.0-subset
 
 ## Unreleased local SP-1/2/3 candidate — 2026-12-01
 
-Added conservative catalog/four-fact report metadata and existing nested vLCM read regression. No official VMSA matrix additions, runtime claim, new remote endpoint or release.
+Added conservative catalog/four-fact report metadata. No official VMSA matrix additions, runtime claim, new remote endpoint or release.
 
-本地未发布候选：目录/四事实限制与既有nested只读回归；不新增未核VMSA矩阵、运行承诺、远端接口或发版。
+本地未发布候选：目录/四事实限制；不新增未核VMSA矩阵、运行承诺、远端接口或发版。
