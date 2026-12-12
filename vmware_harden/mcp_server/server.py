@@ -315,7 +315,8 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
 
     @server.tool(name="list_violations", annotations=_READ_LOCAL)
     def _list_violations_impl(
-        severity: Optional[str] = None, limit: int = 50, offset: int = 0
+        severity: Optional[str] = None, limit: int = 50, offset: int = 0,
+        depth: str = "standard"
     ) -> dict:
         """[READ] List compliance violations recorded by the most recent scan
         snapshot in the local twin DB (~/.vmware-harden/twin.duckdb).
@@ -346,9 +347,10 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
             offset: Rows to skip before the page starts, must be >= 0 (default
                 0 = first page). Page by raising it by 'limit' while the
                 envelope's has_more is true.
+            depth: summary, standard or full; provenance and unknowns are retained.
         """
         try:
-            return t.list_violations(severity, limit=limit, offset=offset)
+            return t.list_violations(severity, limit=limit, offset=offset, depth=depth)
         except Exception as e:
             return {"error": _safe_error(e, "list_violations"), "hint": _HINT_VIOLATIONS}
 

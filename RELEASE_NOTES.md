@@ -1,3 +1,14 @@
+## v1.20.2 (2026-12-12) — Security posture and unverified advisory drafts
+
+Separate exposure, mitigation, patch and baseline evidence; preserve failed cache health and provide unverified KEV draft discovery. No new verified vendor response matrix.
+
+分开呈现暴露、缓解、补丁与基线证据；缓存失败保持可见，KEV 草稿不冒已核公告。
+
+MCP now forwards the documented summary/standard/full `depth` to the posture projection.
+
+MCP 入口同时转发已声明的 depth，保留状态、来源及未知项。
+
+
 ## v1.20.1 (2026-11-19) — Compatible MCP result contracts
 
 Add next_offset to offset-capable listings while retaining existing field names, flags and hints. Requires vmware-policy>=1.26.0. No confirmation bypass or page-default change.
