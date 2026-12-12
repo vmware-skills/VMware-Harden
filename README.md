@@ -69,3 +69,11 @@ Part of [VMware Skills](https://github.com/vmware-skills/marketplace): 15 skills
 ## MCP result contract
 
 Offset-capable listings expose `next_offset`; stop when it is null rather than looping on `truncated`. Failed calls provide `structuredContent.vmware_error` through Policy 1.26.0. Existing text, legacy flags, success values and confirmation checks remain unchanged. See the [contract](https://github.com/vmware-skills/VMware-Harden/blob/main/skills/vmware-harden/references/mcp-result-contract.md).
+
+## Local security-posture candidate (SP-1/2/3)
+
+Unreleased local candidate, not a runtime or complete vulnerability-coverage result. The shipped VMSA catalog remains checked as of 2026-10-19; no new official response matrices were verified and no fixes were invented. KEV/CVSS enrichment never advances that date. Reports keep historical matcher evidence and separately mark current exposure unknown across an unverified interval or failed source. Coverage lists describe catalog entries/branches, not all advisories or estate coverage; unknown denominators are null.
+
+Harden's additive `security_posture` separates exposure, mitigation, patch and baseline. `list_violations` accepts summary/standard/full depth; every projection retains states, dates, source health and gaps. CLI JSON/text/CSV carry catalog limitations; existing historical evidence is preserved. Production report readers do not supply verified control/process evidence, so mitigation/patch remain unknown. Only explicitly verified internal evidence may classify an independent fact; task success, configured mode, a build string or baseline pass never establishes a running fix.
+
+Unreadable enrichment cache or a recorded failed enrichment update keeps prior catalog/cache data and exposes failure health. A failed update records only local non-secret status; it does not replace the old cache or perform another request. No automatic VMSA publishing pipeline is provided. Real host/permissions/data flow/LivePatch validation remains NOT_TESTED; offline tests are separate evidence. No installation, credentials, backend/model call, patch/reboot, push or release is authorized by this candidate.

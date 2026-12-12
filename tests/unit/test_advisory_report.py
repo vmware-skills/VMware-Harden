@@ -134,3 +134,22 @@ def test_without_a_refresh_the_csv_column_is_empty_and_text_says_shipped(tmp_pat
     assert all(r["kev_refreshed_at"] == "" for r in rows)
     run_report(db=str(db), format="text")
     assert "KEV per shipped catalog" in capsys.readouterr().out
+
+
+def test_posture_csv_and_json_keep_real_snapshot_completion_and_identity(tmp_path, capsys):
+    db = _seed(tmp_path)
+    twin = Twin(db)
+    snap = twin.latest_snapshot()
+    twin.close()
+    run_report(db=str(db), format="json")
+    payload = json.loads(capsys.readouterr().out)
+    json_row = next(r for r in payload["violations"] if r["rule"] == "VMSA-2025-0004")
+    record = json_row["security_posture"]
+    assert record["observed_at"] == str(snap["scan_finished_at"])
+    assert record["target"] == "v.lab" and record["node_id"] == "v.lab:esx-old"
+    run_report(db=str(db), format="csv")
+    rows = list(csv.DictReader(io.StringIO(capsys.readouterr().out)))
+    row = next(r for r in rows if r["rule"] == "VMSA-2025-0004")
+    csv_record = json.loads(row["security_posture"])
+    assert csv_record == record
+    assert json.loads(rows[0]["security_posture"])["observed_at"] == record["observed_at"]

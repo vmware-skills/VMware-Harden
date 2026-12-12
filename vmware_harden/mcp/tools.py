@@ -64,7 +64,7 @@ def list_baselines() -> dict:
 
 @vmware_tool(risk_level="low")
 def list_violations(
-    severity: str | None = None, limit: int = 50, offset: int = 0
+    severity: str | None = None, limit: int = 50, offset: int = 0, depth: str = "standard"
 ) -> dict:
     """[READ] Latest completed snapshot's violations, optionally filtered by severity.
 
@@ -77,11 +77,16 @@ def list_violations(
 
     from vmware_policy import next_offset
 
+    from vmware_harden.advisories.catalog import load_catalog
     from vmware_harden.baselines.model import Severity
     from vmware_harden.checks.coverage import coverage_for
+    from vmware_harden.posture import catalog_coverage, report_posture
     from vmware_harden.store.schema import SEVERITY_RANK_SQL
     from vmware_harden.store.twin import Twin
 
+    if depth not in {"summary", "standard", "full"}:
+        raise ValueError("depth must be summary, standard or full")
+    catalog_meta = catalog_coverage(load_catalog())
     valid_severities = set(get_args(Severity))
     if severity is not None and severity not in valid_severities:
         raise ValueError(
@@ -110,6 +115,7 @@ def list_violations(
         "has_more": False,
         "next_offset": None,
         "snapshot": None,
+        "catalog_coverage": catalog_meta,
     }
     twin = Twin(_resolve_db())
     try:
@@ -148,6 +154,19 @@ def list_violations(
                     "severity": r[3],
                     "baseline_id": r[4],
                     "evidence": ev,
+                    "security_posture": report_posture(
+                        ev,
+                        catalog_meta,
+                        observed_at=str(latest.get("scan_finished_at"))
+                        if latest.get("scan_finished_at")
+                        else None,
+                        source_health="stale"
+                        if twin.snapshot_standing(latest)["later_unfinished"]
+                        else "ok",
+                        depth=depth,
+                        target=latest.get("target"),
+                        node_id=r[2],
+                    ),
                 }
             )
         # Same reason as scan_target: an empty (or short) violations list is not
@@ -156,6 +175,7 @@ def list_violations(
         cov = coverage_for(twin, latest["id"])
         return {
             "violations": out,
+            "catalog_coverage": catalog_meta,
             "total": total,
             "limit": limit,
             "offset": offset,

@@ -286,8 +286,20 @@ def run_scan(
 
 #: CSV columns. The advisory columns are empty for query-rule violations.
 _CSV_FIELDS = (
-    "rule", "node", "node_name", "severity", "status", "version", "build",
-    "fixed_in", "kev", "cves", "catalog_as_of", "kev_refreshed_at", "reason",
+    "rule",
+    "node",
+    "node_name",
+    "severity",
+    "status",
+    "version",
+    "build",
+    "fixed_in",
+    "kev",
+    "cves",
+    "catalog_as_of",
+    "kev_refreshed_at",
+    "reason",
+    "security_posture",
 )
 
 
@@ -332,6 +344,45 @@ def _write_csv(rows: list, twin: Twin | None = None, snapshot_id: str | None = N
     import csv
     import io
 
+    from vmware_harden.advisories.catalog import load_catalog
+    from vmware_harden.posture import catalog_coverage, report_posture
+
+    catalog_meta = catalog_coverage(load_catalog())
+    snap = None
+    if twin is not None and snapshot_id:
+        row = twin.conn.execute(
+            "SELECT id, target, scan_started_at, scan_finished_at, status "
+            "FROM snapshots WHERE id = ?",
+            [snapshot_id],
+        ).fetchone()
+        if row:
+            snap = dict(
+                zip(
+                    ("id", "target", "scan_started_at", "scan_finished_at", "status"),
+                    row,
+                    strict=True,
+                )
+            )
+    when = str(snap.get("scan_finished_at")) if snap and snap.get("scan_finished_at") else None
+    target = snap.get("target") if snap else None
+    health = (
+        "stale"
+        if snap and twin.snapshot_standing(snap)["later_unfinished"]
+        else "ok"
+        if snap
+        else "unknown"
+    )
+
+    def posture(ev: object, node: str | None = None) -> dict[str, object]:
+        return report_posture(
+            ev,
+            catalog_meta,
+            observed_at=when,
+            target=target,
+            node_id=node,
+            source_health=health,
+        )
+
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=_CSV_FIELDS, lineterminator="\n")
     writer.writeheader()
@@ -339,6 +390,15 @@ def _write_csv(rows: list, twin: Twin | None = None, snapshot_id: str | None = N
     def emit(row: dict) -> None:
         writer.writerow({k: _csv_safe(v) for k, v in row.items()})
 
+    emit(
+        {
+            "rule": "__catalog_coverage__",
+            "status": "unknown" if catalog_meta["source_health"] != "ok" else "coverage_only",
+            "catalog_as_of": catalog_meta["catalog_as_of"],
+            "reason": "Catalog entries are not complete estate/vulnerability coverage",
+            "security_posture": json.dumps(posture({})),
+        }
+    )
     for rule, node, name, severity, raw in rows:
         ev = _evidence(raw)
         kev = ev.get("kev")
@@ -357,6 +417,7 @@ def _write_csv(rows: list, twin: Twin | None = None, snapshot_id: str | None = N
                 "catalog_as_of": ev.get("catalog_as_of", ""),
                 "kev_refreshed_at": ev.get("kev_refreshed_at") or "",
                 "reason": ev.get("reason", ""),
+                "security_posture": json.dumps(posture(ev, node), ensure_ascii=False),
             }
         )
     if twin is not None and snapshot_id is not None:
@@ -367,14 +428,31 @@ def _write_csv(rows: list, twin: Twin | None = None, snapshot_id: str | None = N
             "WHERE g.snapshot_id = ? ORDER BY g.rule_id, g.node_id",
             [snapshot_id],
         ).fetchall():
-            emit({**blank, "rule": rule, "node": node, "node_name": name,
-                  "status": "unknown", "reason": reason})
+            emit(
+                {
+                    **blank,
+                    "rule": rule,
+                    "node": node,
+                    "node_name": name,
+                    "status": "unknown",
+                    "reason": reason,
+                    "security_posture": json.dumps(posture({}, node)),
+                }
+            )
         for rule, reason in twin.conn.execute(
             "SELECT rule_id, COALESCE(reason, '') FROM rule_outcome "
             "WHERE snapshot_id = ? AND outcome = 'undetermined' ORDER BY rule_id",
             [snapshot_id],
         ).fetchall():
-            emit({**blank, "rule": rule, "status": "undetermined", "reason": reason})
+            emit(
+                {
+                    **blank,
+                    "rule": rule,
+                    "status": "undetermined",
+                    "reason": reason,
+                    "security_posture": json.dumps(posture({})),
+                }
+            )
     typer.echo(buf.getvalue(), nl=False)
 
 
@@ -414,7 +492,8 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
         ).fetchone()[0]
         rows = twin.conn.execute(
             f"""
-            SELECT v.rule_id, v.node_id, COALESCE(n.name, '[orphan]') AS name, v.severity, v.evidence
+            SELECT v.rule_id, v.node_id, COALESCE(n.name, '[orphan]') AS name,
+                   v.severity, v.evidence
             FROM violation v
             LEFT JOIN nodes n ON n.id = v.node_id
             WHERE v.snapshot_id = ?
@@ -426,6 +505,10 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
         truncated = total > len(rows)
         cov = coverage_for(twin, latest["id"])
         standing = twin.snapshot_standing(latest)
+        from vmware_harden.advisories.catalog import load_catalog
+        from vmware_harden.posture import catalog_coverage, report_posture
+
+        catalog_meta = catalog_coverage(load_catalog())
 
         if format == "csv":
             _write_csv(rows, twin, latest["id"])
@@ -443,6 +526,16 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
                     "name": r[2],
                     "severity": r[3],
                     "evidence": json.loads(r[4]) if r[4] else None,
+                    "security_posture": report_posture(
+                        _evidence(r[4]),
+                        catalog_meta,
+                        observed_at=str(latest.get("scan_finished_at"))
+                        if latest.get("scan_finished_at")
+                        else None,
+                        target=latest.get("target"),
+                        node_id=r[1],
+                        source_health="stale" if standing["later_unfinished"] else "ok",
+                    ),
                 }
                 for r in rows
             ]
@@ -450,14 +543,18 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
             # no way to tell "nothing was wrong" from "almost nothing was
             # checked" — both are `[]`. Callers that iterated the top level need
             # to read ["violations"]; the release notes call this out.
-            typer.echo(json.dumps(
-                {
-                    "violations": violations,
-                    "coverage": cov.as_dict(),
-                    "snapshot": standing,
-                },
-                indent=2, ensure_ascii=False,
-            ))
+            typer.echo(
+                json.dumps(
+                    {
+                        "violations": violations,
+                        "coverage": cov.as_dict(),
+                        "catalog_coverage": catalog_meta,
+                        "snapshot": standing,
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
             if truncated:
                 typer.echo(
                     f"# Showing {len(rows)} of {total} violations "
@@ -468,6 +565,27 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
             # Name the snapshot before anything else: a failed scan is kept out of
             # reports, so these rows can be much older than the scan just run.
             typer.echo(standing["headline"])
+            typer.echo(
+                "Catalog as of "
+                + catalog_meta["catalog_as_of"]
+                + "; current exposure source: "
+                + catalog_meta["source_health"]
+                + "; mitigation/patch/baseline: unknown unless separately measured"
+            )
+            typer.echo(
+                "Security posture: "
+                + json.dumps(
+                    report_posture(
+                        {},
+                        catalog_meta,
+                        observed_at=str(latest.get("scan_finished_at"))
+                        if latest.get("scan_finished_at")
+                        else None,
+                        target=latest.get("target"),
+                        source_health="stale" if standing["later_unfinished"] else "ok",
+                    )
+                )
+            )
             if standing["note"]:
                 typer.echo(f"WARNING: {standing['note']}")
             typer.echo("")
@@ -485,6 +603,21 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
                     typer.echo(
                         f"  [{r[3].upper():8s}] {r[0]:30s} {r[1]} ({r[2]})"
                         f"{_advisory_suffix(r[4])}"
+                    )
+                    typer.echo(
+                        "    Security posture: "
+                        + json.dumps(
+                            report_posture(
+                                _evidence(r[4]),
+                                catalog_meta,
+                                observed_at=str(latest.get("scan_finished_at"))
+                                if latest.get("scan_finished_at")
+                                else None,
+                                target=latest.get("target"),
+                                node_id=r[1],
+                                source_health="stale" if standing["later_unfinished"] else "ok",
+                            )
+                        )
                     )
                 if truncated:
                     typer.echo(

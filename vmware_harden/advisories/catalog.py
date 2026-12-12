@@ -49,7 +49,7 @@ def _cache_stamp() -> tuple[str, int, int, int] | None:
     path = cache_path()
     try:
         st = path.stat()
-    except OSError:
+    except FileNotFoundError:
         return None
     return str(path), st.st_ino, st.st_size, st.st_mtime_ns
 
@@ -61,7 +61,31 @@ def load_catalog() -> Catalog:
     picks up a refresh written by another process on its next call, without a
     restart.
     """
-    return _load(_cache_stamp())
+    try:
+        stamp = _cache_stamp()
+    except OSError:
+        return _load(None).model_copy(update={
+            "cache_health": "failed",
+            "cache_reason": "Refresh cache inaccessible; shipped catalog retained",
+        })
+    cat = _load(stamp)
+    status = cache_path().with_name("advisories-refresh-status.json")
+    try:
+        status.stat()
+        row = json.loads(status.read_text(encoding="utf-8"))
+        if row.get("status") == "failed":
+            return cat.model_copy(update={
+                "cache_health": "failed",
+                "cache_reason": "Last enrichment refresh failed; prior catalog/cache retained",
+            })
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, AttributeError):
+        return cat.model_copy(update={
+            "cache_health": "failed",
+            "cache_reason": "Refresh status unreadable; prior catalog retained",
+        })
+    return cat
 
 
 def reset_cache() -> None:
@@ -82,7 +106,7 @@ def _load(stamp: tuple[str, int, int, int] | None) -> Catalog:
     path = Path(stamp[0])
     try:
         cache = json.loads(path.read_text(encoding="utf-8"))
-        return apply_overlay(shipped, cache)
+        return apply_overlay(shipped, cache).model_copy(update={"cache_health": "ok"})
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         _log.warning(
             "Advisory refresh cache %s is unreadable (%s); using the shipped catalog. "
@@ -90,7 +114,12 @@ def _load(stamp: tuple[str, int, int, int] | None) -> Catalog:
             path,
             type(e).__name__,
         )
-        return shipped
+        return shipped.model_copy(
+            update={
+                "cache_health": "failed",
+                "cache_reason": "Enrichment cache unreadable; shipped catalog retained",
+            }
+        )
 
 
 def load_builds() -> dict:
