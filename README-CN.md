@@ -29,13 +29,13 @@ GIF 使用合成数据；视频包含脱敏的历史截图。[下载家族 AI �
 安装已发布 CLI，并查看可用命令：
 
 ```sh
-uv tool install "vmware-harden[collectors]==1.20.1"
+uv tool install "vmware-harden[collectors]==1.20.2"
 vmware-harden --help
 ```
 
 需要 uv 与 Python >=3.10。远程查询前，在本地配置目标与凭据。[配置指南](https://github.com/vmware-skills/VMware-Harden/blob/main/skills/vmware-harden/references/setup-guide.md)。
 
-完成本地配置后可一键安装：[Claude Desktop 扩展（.mcpb）](https://github.com/vmware-skills/VMware-Harden/releases/download/v1.20.1/vmware-harden-1.20.1.mcpb) · [在 VS Code 中安装](https://insiders.vscode.dev/redirect/mcp/install?name=vmware-harden&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22vmware-harden%5Bcollectors%5D%3D%3D1.20.1%22%2C%22vmware-harden-mcp%22%5D%7D)。两者运行同一个固定的 1.20.1 版本。
+完成本地配置后可一键安装：[Claude Desktop 扩展（.mcpb）](https://github.com/vmware-skills/VMware-Harden/releases/download/v1.20.2/vmware-harden-1.20.2.mcpb) · [在 VS Code 中安装](https://insiders.vscode.dev/redirect/mcp/install?name=vmware-harden&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22vmware-harden%5Bcollectors%5D%3D%3D1.20.2%22%2C%22vmware-harden-mcp%22%5D%7D)。两者运行同一个固定的 1.20.2 版本。
 
 Agent 宿主安装见本模块的[配置指南](https://github.com/vmware-skills/VMware-Harden/blob/main/skills/vmware-harden/references/setup-guide.md)，以及 [Cursor、Codex、Gemini CLI、Cline 与本地模型示例](https://github.com/vmware-skills/marketplace/blob/main/docs/agent-hosts-CN.md)。WorkBuddy 用户可在 [SkillHub](https://skillhub.cn) 搜索 `vmware-harden` 安装技能，并按 [WorkBuddy 说明](https://github.com/vmware-skills/marketplace/blob/main/docs/agent-hosts-CN.md#workbuddy) 注册 MCP。
 
@@ -70,10 +70,10 @@ Agent 宿主安装见本模块的[配置指南](https://github.com/vmware-skills
 
 支持 offset 的列表提供 `next_offset`，值为 null 时停止翻页，不要用 `truncated` 循环。失败调用由 Policy 1.26.0 提供 `structuredContent.vmware_error`。保留原有文本、旧标记、成功值与确认机制。详见[契约说明](https://github.com/vmware-skills/VMware-Harden/blob/main/skills/vmware-harden/references/mcp-result-contract-CN.md)。
 
-## 本地安全态势候选（SP-1/2/3）
+## 安全态势证据（SP-1/2/3）
 
 未发布本地候选，不是运行或完整漏洞覆盖结果。VMSA目录仍截至2026-10-19；未核得新官方响应矩阵，不编修复行，KEV/CVSS富化不推进该日期。保留matcher历史证据，另将未核时间区间/失败源的当前暴露标未知。覆盖列表仅目录条目/分支，不代表全公告或全资产，未知分母为null。
 
 Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`list_violations` summary/standard/full均保留状态、时间、源健康与缺口。CLI JSON/text/CSV带目录限制，不改旧历史证据。生产报告没有verified控制/进程证据输入，缓解/补丁保持unknown；仅明确核实的内部证据可判独立事实，任务成功/配置模式/build字符串/基线pass均不证明补丁正在运行。
 
-坏富化cache或已记录失败更新保旧目录/cache并暴露失败健康。更新失败只记录本地非秘密状态，不覆盖旧cache或多发请求。不提供自动VMSA发布流程。真实host/权限/数据流/LivePatch仍NOT_TESTED，离线测试分列。本候选不授权安装、凭据、后端/模型、patch/reboot、push或发布。
+坏富化cache或已记录失败更新保旧目录/cache并暴露失败健康。更新失败只记录本地非秘密状态，不覆盖旧cache或多发请求。不提供自动VMSA发布流程。真实host/权限/数据流/LivePatch仍NOT_TESTED，离线测试分列。

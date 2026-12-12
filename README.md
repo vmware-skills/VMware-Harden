@@ -29,13 +29,13 @@ Synthetic-data GIF; video includes redacted historical screenshots. [Download th
 Install the published CLI and inspect its commands:
 
 ```sh
-uv tool install "vmware-harden[collectors]==1.20.1"
+uv tool install "vmware-harden[collectors]==1.20.2"
 vmware-harden --help
 ```
 
 Requires uv and Python >=3.10. Configure targets and credentials locally before remote queries. [Setup guide](https://github.com/vmware-skills/VMware-Harden/blob/main/skills/vmware-harden/references/setup-guide.md).
 
-One-click installs, after local setup: [Claude Desktop extension (.mcpb)](https://github.com/vmware-skills/VMware-Harden/releases/download/v1.20.1/vmware-harden-1.20.1.mcpb) · [Install in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=vmware-harden&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22vmware-harden%5Bcollectors%5D%3D%3D1.20.1%22%2C%22vmware-harden-mcp%22%5D%7D). Both run the same pinned 1.20.1 server.
+One-click installs, after local setup: [Claude Desktop extension (.mcpb)](https://github.com/vmware-skills/VMware-Harden/releases/download/v1.20.2/vmware-harden-1.20.2.mcpb) · [Install in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=vmware-harden&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22vmware-harden%5Bcollectors%5D%3D%3D1.20.2%22%2C%22vmware-harden-mcp%22%5D%7D). Both run the same pinned 1.20.2 server.
 
 For agent-host installation, use the [setup guide](https://github.com/vmware-skills/VMware-Harden/blob/main/skills/vmware-harden/references/setup-guide.md) and [Cursor, Codex, Gemini CLI, Cline and local-model examples](https://github.com/vmware-skills/marketplace/blob/main/docs/agent-hosts.md).
 
@@ -70,9 +70,9 @@ Part of [VMware Skills](https://github.com/vmware-skills/marketplace): 15 skills
 
 Offset-capable listings expose `next_offset`; stop when it is null rather than looping on `truncated`. Failed calls provide `structuredContent.vmware_error` through Policy 1.26.0. Existing text, legacy flags, success values and confirmation checks remain unchanged. See the [contract](https://github.com/vmware-skills/VMware-Harden/blob/main/skills/vmware-harden/references/mcp-result-contract.md).
 
-## Local security-posture candidate (SP-1/2/3)
+## Security posture evidence (SP-1/2/3)
 
-Unreleased local candidate, not a runtime or complete vulnerability-coverage result. The shipped VMSA catalog remains checked as of 2026-10-19; no new official response matrices were verified and no fixes were invented. KEV/CVSS enrichment never advances that date. Reports keep historical matcher evidence and separately mark current exposure unknown across an unverified interval or failed source. Coverage lists describe catalog entries/branches, not all advisories or estate coverage; unknown denominators are null.
+This report is not proof of runtime protection or complete vulnerability coverage. The shipped VMSA catalog remains checked as of 2026-10-19; no new official response matrices were verified and no fixes were invented. KEV/CVSS enrichment never advances that date. Reports keep historical matcher evidence and separately mark current exposure unknown across an unverified interval or failed source. Coverage lists describe catalog entries/branches, not all advisories or estate coverage; unknown denominators are null.
 
 Harden's additive `security_posture` separates exposure, mitigation, patch and baseline. `list_violations` accepts summary/standard/full depth; every projection retains states, dates, source health and gaps. CLI JSON/text/CSV carry catalog limitations; existing historical evidence is preserved. Production report readers do not supply verified control/process evidence, so mitigation/patch remain unknown. Only explicitly verified internal evidence may classify an independent fact; task success, configured mode, a build string or baseline pass never establishes a running fix.
 
