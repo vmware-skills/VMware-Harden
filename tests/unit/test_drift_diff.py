@@ -1,9 +1,15 @@
-"""Snapshot diff engine tests."""
+"""Snapshot diff engine tests.
+
+These drive `diff_since_prior`, the engine every scan runs. The removed
+`diff_snapshots` engine had its own copy of these cases while production used
+per-type comparison; the two disagreed about a zero-row base and both test
+files passed, so the assertions moved here (review, 2026-09-16).
+"""
 from pathlib import Path
 
 import pytest
 
-from vmware_harden.drift.diff import ChangeEvent, diff_snapshots
+from vmware_harden.drift.diff import diff_since_prior
 from vmware_harden.store.twin import Twin
 
 
@@ -12,11 +18,10 @@ def _seed_node_state(
 ) -> None:
     """Seed a node the way a collector does: a `nodes` row AND a `node_state` row.
 
-    These tests used to write only `node_state`, which left the diff engine with
-    node ids it could not type — and the engine carried an unconditional bypass
-    for exactly that, so a node of an uncollected type could slip through the
-    scoping in production to keep this fixture working (review, 2026-09-16).
-    A collector always writes both, in one transaction; so does this now.
+    Writing only `node_state` left the diff engine with node ids it could not
+    type, and the engine carried an unconditional bypass for exactly that — a
+    node of an uncollected type could slip past the type scoping in production
+    to keep this fixture working (review, 2026-09-16).
     """
     twin.conn.execute(
         "INSERT INTO nodes (id, type, target, name, attrs) VALUES (?, ?, ?, ?, ?) "
@@ -26,15 +31,22 @@ def _seed_node_state(
     twin.write_node_state(snap_id, node_id, state)
 
 
+def _completed_snapshot(twin: Twin, nodes: dict[str, dict]) -> str:
+    """A finished scan holding `nodes`, so a later scan can base on it."""
+    snap = twin.start_snapshot("v.lab")
+    for node_id, state in nodes.items():
+        _seed_node_state(twin, snap, node_id, state)
+    twin.finish_snapshot(snap)
+    return snap
+
+
 @pytest.mark.unit
 def test_identical_snapshots_yield_no_events(tmp_path: Path):
     twin = Twin(tmp_path / "t.duckdb")
-    snap_a = twin.start_snapshot("v.lab")
-    snap_b = twin.start_snapshot("v.lab")
-    _seed_node_state(twin, snap_a, "h-1", {"ntp_enabled": True})
-    _seed_node_state(twin, snap_b, "h-1", {"ntp_enabled": True})
+    _completed_snapshot(twin, {"h-1": {"ntp_enabled": True}})
+    snap_b = _completed_snapshot(twin, {"h-1": {"ntp_enabled": True}})
 
-    events = diff_snapshots(twin, snap_a, snap_b)
+    events, _ = diff_since_prior(twin, snap_b)
     assert events == []
     twin.close()
 
@@ -42,13 +54,12 @@ def test_identical_snapshots_yield_no_events(tmp_path: Path):
 @pytest.mark.unit
 def test_added_node_emits_inventory_event(tmp_path: Path):
     twin = Twin(tmp_path / "t.duckdb")
-    snap_a = twin.start_snapshot("v.lab")
-    snap_b = twin.start_snapshot("v.lab")
-    _seed_node_state(twin, snap_a, "h-1", {"ntp_enabled": True})
-    _seed_node_state(twin, snap_b, "h-1", {"ntp_enabled": True})
-    _seed_node_state(twin, snap_b, "h-2", {"ntp_enabled": True})  # new
+    _completed_snapshot(twin, {"h-1": {"ntp_enabled": True}})
+    snap_b = _completed_snapshot(
+        twin, {"h-1": {"ntp_enabled": True}, "h-2": {"ntp_enabled": True}}
+    )
 
-    events = diff_snapshots(twin, snap_a, snap_b)
+    events, _ = diff_since_prior(twin, snap_b)
     assert len(events) == 1
     assert events[0].kind == "inventory"
     assert events[0].node_id == "h-2"
@@ -61,13 +72,10 @@ def test_added_node_emits_inventory_event(tmp_path: Path):
 @pytest.mark.unit
 def test_removed_node_emits_inventory_event(tmp_path: Path):
     twin = Twin(tmp_path / "t.duckdb")
-    snap_a = twin.start_snapshot("v.lab")
-    snap_b = twin.start_snapshot("v.lab")
-    _seed_node_state(twin, snap_a, "h-1", {"ntp_enabled": True})
-    _seed_node_state(twin, snap_a, "h-2", {"ntp_enabled": True})
-    _seed_node_state(twin, snap_b, "h-1", {"ntp_enabled": True})  # h-2 missing
+    _completed_snapshot(twin, {"h-1": {"ntp_enabled": True}, "h-2": {"ntp_enabled": True}})
+    snap_b = _completed_snapshot(twin, {"h-1": {"ntp_enabled": True}})  # h-2 missing
 
-    events = diff_snapshots(twin, snap_a, snap_b)
+    events, _ = diff_since_prior(twin, snap_b)
     removed = [e for e in events if e.field == "_removed"]
     assert len(removed) == 1
     assert removed[0].node_id == "h-2"
@@ -77,12 +85,10 @@ def test_removed_node_emits_inventory_event(tmp_path: Path):
 @pytest.mark.unit
 def test_config_change_emits_field_event(tmp_path: Path):
     twin = Twin(tmp_path / "t.duckdb")
-    snap_a = twin.start_snapshot("v.lab")
-    snap_b = twin.start_snapshot("v.lab")
-    _seed_node_state(twin, snap_a, "h-1", {"ntp_enabled": True, "build": 100})
-    _seed_node_state(twin, snap_b, "h-1", {"ntp_enabled": False, "build": 100})
+    _completed_snapshot(twin, {"h-1": {"ntp_enabled": True, "build": 100}})
+    snap_b = _completed_snapshot(twin, {"h-1": {"ntp_enabled": False, "build": 100}})
 
-    events = diff_snapshots(twin, snap_a, snap_b)
+    events, _ = diff_since_prior(twin, snap_b)
     config_events = [e for e in events if e.kind == "config"]
     assert len(config_events) == 1
     e = config_events[0]
@@ -96,12 +102,10 @@ def test_config_change_emits_field_event(tmp_path: Path):
 @pytest.mark.unit
 def test_multi_field_change_emits_multiple_events(tmp_path: Path):
     twin = Twin(tmp_path / "t.duckdb")
-    snap_a = twin.start_snapshot("v.lab")
-    snap_b = twin.start_snapshot("v.lab")
-    _seed_node_state(twin, snap_a, "h-1", {"a": 1, "b": 2, "c": 3})
-    _seed_node_state(twin, snap_b, "h-1", {"a": 1, "b": 99, "c": 100})  # b, c changed
+    _completed_snapshot(twin, {"h-1": {"a": 1, "b": 2, "c": 3}})
+    snap_b = _completed_snapshot(twin, {"h-1": {"a": 1, "b": 99, "c": 100}})  # b, c changed
 
-    events = diff_snapshots(twin, snap_a, snap_b)
+    events, _ = diff_since_prior(twin, snap_b)
     fields_changed = {e.field for e in events if e.kind == "config"}
     assert fields_changed == {"b", "c"}
     twin.close()
@@ -111,12 +115,10 @@ def test_multi_field_change_emits_multiple_events(tmp_path: Path):
 def test_field_added_in_new_state(tmp_path: Path):
     """If new state has a field old didn't, emit a config event with old=None."""
     twin = Twin(tmp_path / "t.duckdb")
-    snap_a = twin.start_snapshot("v.lab")
-    snap_b = twin.start_snapshot("v.lab")
-    _seed_node_state(twin, snap_a, "h-1", {"a": 1})
-    _seed_node_state(twin, snap_b, "h-1", {"a": 1, "new_field": "hello"})
+    _completed_snapshot(twin, {"h-1": {"a": 1}})
+    snap_b = _completed_snapshot(twin, {"h-1": {"a": 1, "new_field": "hello"}})
 
-    events = diff_snapshots(twin, snap_a, snap_b)
+    events, _ = diff_since_prior(twin, snap_b)
     config = [e for e in events if e.kind == "config" and e.field == "new_field"]
     assert len(config) == 1
     assert config[0].old_value is None
@@ -127,12 +129,10 @@ def test_field_added_in_new_state(tmp_path: Path):
 @pytest.mark.unit
 def test_field_removed_in_new_state(tmp_path: Path):
     twin = Twin(tmp_path / "t.duckdb")
-    snap_a = twin.start_snapshot("v.lab")
-    snap_b = twin.start_snapshot("v.lab")
-    _seed_node_state(twin, snap_a, "h-1", {"a": 1, "old_field": "bye"})
-    _seed_node_state(twin, snap_b, "h-1", {"a": 1})  # old_field gone
+    _completed_snapshot(twin, {"h-1": {"a": 1, "old_field": "bye"}})
+    snap_b = _completed_snapshot(twin, {"h-1": {"a": 1}})  # old_field gone
 
-    events = diff_snapshots(twin, snap_a, snap_b)
+    events, _ = diff_since_prior(twin, snap_b)
     config = [e for e in events if e.kind == "config" and e.field == "old_field"]
     assert len(config) == 1
     assert config[0].old_value == "bye"
