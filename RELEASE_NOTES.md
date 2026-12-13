@@ -1,4 +1,4 @@
-## Unreleased — VM Tools evidence (2026-12-13)
+## v1.22.0 (2026-12-13)
 
 Reported VM violation rows now carry `component_evidence`: the raw snapshot-local
 `guest.toolsVersion`, `guest.toolsRunningStatus` and `guest.guestId` values, in CLI JSON,
