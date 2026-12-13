@@ -2,6 +2,18 @@
 
 # VMware-Harden
 
+<!-- weekly-highlights:2026-12-07:start -->
+## This week — 7–13 December 2026
+
+Based on main and published releases at the time of this update.
+
+- Released 1.20.2 and 1.21.0: separate exposure, mitigation, patch and baseline facts; preserve unknown/stale/cache-failure states and offer unverified KEV drafts without adding guessed fixes.
+- Added two matrix-sourced advisory entries covering four unique CVEs; unmapped branches stay unknown. Retired the unused drift engine and bounded scan notes while retaining structured evidence.
+- Added the local-only report hyperarmor-context command. Its input is unverified fleet context; it proves no mitigation or running fix. The MCP surface remains eight tools.
+
+See [release notes](RELEASE_NOTES.md) for details.
+<!-- weekly-highlights:2026-12-07:end -->
+
 <a id="readme-overview"></a>
 
 Turn VMware compliance checks into findings with visible coverage gaps.

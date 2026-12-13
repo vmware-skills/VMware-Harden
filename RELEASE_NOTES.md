@@ -707,6 +707,23 @@ NULL、规则不匹配，**它就静默通过了**。这一版补上的正是这
 
 ```
 # 此前
+
+<!-- weekly-highlights:2026-12-07:start -->
+## This week — 7–13 December 2026
+
+Based on main and published releases at the time of this update.
+
+- Released 1.20.2 and 1.21.0: separate exposure, mitigation, patch and baseline facts; preserve unknown/stale/cache-failure states and offer unverified KEV drafts without adding guessed fixes.
+- Added two matrix-sourced advisory entries covering four unique CVEs; unmapped branches stay unknown. Retired the unused drift engine and bounded scan notes while retaining structured evidence.
+- Added the local-only report hyperarmor-context command. Its input is unverified fleet context; it proves no mitigation or running fix. The MCP surface remains eight tools.
+
+### 中文
+
+- 发布 1.20.2 与 1.21.0：分开呈现暴露、缓解、补丁和基线事实，保留未知、过期与缓存失败状态；提供未核验 KEV 草稿，不编造修复版本。
+- 按两份响应矩阵补充公告条目，共涉及四个唯一 CVE；未映射分支保持未知。移除闲置漂移引擎，限制扫描提示长度并保留结构化证据。
+- 新增仅处理本地文件的 report hyperarmor-context 命令。输入仅是未核验机群上下文，不证明缓解或运行时修复；MCP 仍为八个工具。
+<!-- weekly-highlights:2026-12-07:end -->
+
 No violations among the rules that could be evaluated.
 16 of 20 rules could not be evaluated — ...
 
