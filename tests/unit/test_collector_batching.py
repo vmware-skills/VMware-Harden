@@ -144,9 +144,8 @@ def test_check_runner_persists_violations_in_one_transaction(tmp_path: Path):
 
 @pytest.mark.unit
 def test_drift_counts_unchanged_after_batched_persist(tmp_path: Path):
-    """diff_snapshots(persist=True) must produce identical change_event counts
-    to the pure compute path after the executemany batching."""
-    from vmware_harden.drift.diff import diff_snapshots
+    """persist_events must write exactly the events the pure diff produced."""
+    from vmware_harden.drift.diff import diff_since_prior, persist_events
 
     twin = Twin(tmp_path / "t.duckdb")
 
@@ -172,12 +171,14 @@ def test_drift_counts_unchanged_after_batched_persist(tmp_path: Path):
         HostCollector(twin).collect(snap_b, target="v.lab")
     twin.finish_snapshot(snap_b)
 
-    pure = diff_snapshots(twin, snap_a, snap_b, persist=False)
-    persisted = diff_snapshots(twin, snap_a, snap_b, persist=True)
+    events, _ = diff_since_prior(twin, snap_b)
+    assert twin.conn.execute(
+        "SELECT COUNT(*) FROM change_event WHERE snapshot_id = ?", [snap_b]
+    ).fetchone()[0] == 0
+    persist_events(twin, snap_b, events)
 
-    assert len(pure) == len(persisted)
     db_count = twin.conn.execute(
         "SELECT COUNT(*) FROM change_event WHERE snapshot_id = ?", [snap_b]
     ).fetchone()[0]
-    assert db_count == len(pure)
+    assert db_count == len(events)
     twin.close()

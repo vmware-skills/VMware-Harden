@@ -441,9 +441,10 @@ names remain coverage gaps instead of absence findings; a measured empty DFW
 inventory can still establish absence. NSX positive live validation is pending.
 
 `posture_drift` remains an intentionally reserved, unit-tested baseline-evolution
-helper; it is not a CLI/MCP feature. `diff_snapshots` is the supported pairwise
-library comparison, including persistence and scan-scope tests; the CLI uses
-the current drift path. Their existence does not establish dead-code defects
-or justify deleting library entry points. 9.x-specific controls are not added
+helper; it is not a CLI/MCP feature. Drift has one engine: `diff_since_prior`
+compares a scan with the latest prior scan that collected each node type, and
+`persist_events` stores its result. The retired pairwise comparison
+(`diff_snapshots`) had drifted from production semantics and was removed rather
+than kept as an unused library entry point. 9.x-specific controls are not added
 without an authoritative control definition and evidence source; inherited
 baselines do not prove 9.x appliance validation.

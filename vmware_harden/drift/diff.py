@@ -1,10 +1,13 @@
 """Snapshot diff engine.
 
-Compares two snapshots in the same Twin and emits ChangeEvents:
+Compares a scan against the most recent prior scan that collected each node
+type, and emits ChangeEvents:
 - inventory drift (nodes added/removed)
 - config drift (same node, different state — field-level diff)
 
-Pure compute by default; opt-in persistence via persist=True (Task 13).
+`diff_since_prior` is the only engine a scan runs; `persist_events` writes its
+result. The earlier pairwise engine (`diff_snapshots`) was kept alive only by
+its tests and had drifted from the production semantics, so it was removed.
 """
 import json
 import uuid
@@ -35,15 +38,6 @@ def _load_states(twin: Twin, snapshot_id: str) -> dict[str, dict]:
         [snapshot_id],
     ).fetchall()
     return {r[0]: json.loads(r[1]) for r in rows}
-
-
-@dataclass(frozen=True)
-class DiffScope:
-    """Which node types two snapshots can be compared over, and which they cannot."""
-
-    compared: tuple[str, ...]
-    not_compared: tuple[str, ...]
-    note: str | None
 
 
 def _types_present(twin: Twin, snapshot_id: str) -> set[str]:
@@ -437,32 +431,6 @@ def _events_between(
     return events
 
 
-def diff_scope(twin: Twin, snap_a: str, snap_b: str) -> DiffScope:
-    """The node types both snapshots collected, and the ones only one of them did.
-
-    A type only one side collected cannot be diffed: absent rows on the other
-    side mean "nobody looked", not "the nodes are gone". Reporting them as
-    removals told a lab its 12 VMs had been deleted when the second scan simply
-    used a baseline that collects no VMs (2026-09-15).
-    """
-    a, b = _collected_types(twin, snap_a), _collected_types(twin, snap_b)
-    compared = tuple(sorted(a & b))
-    not_compared = tuple(sorted(a ^ b))
-    note = None
-    if not_compared:
-        note = (
-            f"Not compared: {', '.join(not_compared)} — not collected by both "
-            f"scans, so whether those nodes changed is unknown. Compared: "
-            f"{', '.join(compared) or 'nothing'}."
-        )
-    return DiffScope(compared=compared, not_compared=not_compared, note=note)
-
-
-def _node_type_map(twin: Twin, snap_a: str, snap_b: str) -> dict[str, str]:
-    """``{node_id: type}`` for every node either snapshot holds."""
-    return {**_node_types_of(twin, snap_a), **_node_types_of(twin, snap_b)}
-
-
 def _stringify(v: Any) -> str:
     """Stable string repr for storage in change_event.old/new_value."""
     return str(v)
@@ -508,66 +476,6 @@ def _dict_field_diff(
     return events
 
 
-def _compute_events(twin: Twin, snap_a: str, snap_b: str) -> list[ChangeEvent]:
-    """Pure diff between two snapshots; no persistence."""
-    states_a = _load_states(twin, snap_a)
-    states_b = _load_states(twin, snap_b)
-
-    # Only types both scans collected. A node whose type one side never looked
-    # at is not comparable in either direction, and calling it removed is the
-    # family's "not measured read as a fact" failure in the one event an
-    # operator acts on immediately.
-    scope = diff_scope(twin, snap_a, snap_b)
-    node_types = _node_type_map(twin, snap_a, snap_b)
-    comparable = set(scope.compared)
-
-    zero_rows = _zero_row_types(twin, snap_b)
-    # The same rule the per-type walk applies: a base that read zero rows of a
-    # type is no evidence that what appears now is new. Without this the two
-    # engines disagreed about the same estate, and two test files asserted
-    # opposite outcomes — both passing, because one drove the dead one
-    # (independent review, 2026-09-16).
-    zero_rows_base = _zero_row_types(twin, snap_a)
-    events: list[ChangeEvent] = []
-    all_nodes = {
-        node_id
-        for node_id in set(states_a) | set(states_b)
-        if node_types.get(node_id, None) in comparable
-    }
-    for node_id in sorted(all_nodes):
-        if node_id not in states_a:
-            if node_types.get(node_id) in zero_rows_base:
-                continue
-            events.append(
-                ChangeEvent(
-                    kind="inventory",
-                    node_id=node_id,
-                    field="_added",
-                    old_value=None,
-                    new_value=json.dumps(states_b[node_id], sort_keys=True),
-                )
-            )
-        elif node_id not in states_b:
-            if node_types.get(node_id) in zero_rows:
-                # The collector answered "nothing" for this type. That is not a
-                # measurement that the nodes are gone.
-                continue
-            events.append(
-                ChangeEvent(
-                    kind="inventory",
-                    node_id=node_id,
-                    field="_removed",
-                    old_value=json.dumps(states_a[node_id], sort_keys=True),
-                    new_value=None,
-                )
-            )
-        else:
-            events.extend(
-                _dict_field_diff(node_id, states_a[node_id], states_b[node_id])
-            )
-    return events
-
-
 def persist_events(twin: Twin, snapshot_id: str, events: list[ChangeEvent]) -> None:
     """Public wrapper: write one snapshot's drift events, replacing any prior rows."""
     _persist_events(twin, snapshot_id, events)
@@ -607,17 +515,3 @@ def _persist_events(twin: Twin, snap_b: str, events: list[ChangeEvent]) -> None:
     except Exception:
         twin.conn.execute("ROLLBACK")
         raise
-
-
-def diff_snapshots(
-    twin: Twin, snap_a: str, snap_b: str, persist: bool = False
-) -> list[ChangeEvent]:
-    """Diff two snapshots; return list of ChangeEvents (sorted by node_id, field).
-
-    If ``persist=True``, idempotently write events to the ``change_event``
-    table keyed on snap_b (re-runs replace prior rows for that snapshot).
-    """
-    events = _compute_events(twin, snap_a, snap_b)
-    if persist:
-        _persist_events(twin, snap_b, events)
-    return events

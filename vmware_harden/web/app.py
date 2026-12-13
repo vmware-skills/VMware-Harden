@@ -8,7 +8,6 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from vmware_harden.checks.coverage import coverage_for
-from vmware_harden.store.schema import SEVERITY_RANK_SQL
 from vmware_harden.store.twin import Twin
 
 
@@ -131,16 +130,22 @@ def _fetch_violations(
             "SELECT COUNT(*) FROM violation WHERE snapshot_id = ?",
             [snap_id],
         ).fetchone()[0]
+        # Same rank as `SEVERITY_RANK_SQL`, with the severity names bound rather
+        # than interpolated: a bare `ORDER BY severity DESC` sorts alphabetically
+        # and puts 'critical' last. Binding keeps the query free of string-built
+        # SQL (no suppression needed) and leaves no user text in the statement.
         rows = twin.conn.execute(
-            f"""
+            """
                SELECT v.id, v.rule_id, v.node_id, COALESCE(n.name, ''),
                       v.severity, v.baseline_id
                FROM violation v LEFT JOIN nodes n ON n.id = v.node_id
                WHERE v.snapshot_id = ?
-               ORDER BY {SEVERITY_RANK_SQL.format(col="v.severity")},
+               ORDER BY CASE v.severity
+                 WHEN ? THEN 0 WHEN ? THEN 1 WHEN ? THEN 2
+                 WHEN ? THEN 3 WHEN ? THEN 4 ELSE 5 END,
                  v.rule_id
-               LIMIT ? OFFSET ?""",  # nosec B608 - SEVERITY_RANK_SQL is a hardcoded constant, no user input
-            [snap_id, limit, offset],
+               LIMIT ? OFFSET ?""",
+            [snap_id, "critical", "high", "medium", "low", "info", limit, offset],
         ).fetchall()
         violations = [
             {
@@ -209,11 +214,12 @@ def _fetch_drift(
         snaps_rev = list(reversed(snaps))
         # One GROUP BY over the 5 snapshots instead of one COUNT per snapshot.
         snap_ids = [s[0] for s in snaps_rev]
-        placeholders = ", ".join("?" for _ in snap_ids)
+        # One bound list parameter instead of an f-string of placeholders, so
+        # the statement is static and needs no B608 suppression.
         count_rows = twin.conn.execute(
             "SELECT snapshot_id, COUNT(*) FROM change_event "
-            f"WHERE snapshot_id IN ({placeholders}) GROUP BY snapshot_id",  # nosec B608 - {placeholders} is only bound '?' params, no user input
-            snap_ids,
+            "WHERE list_contains(?, snapshot_id) GROUP BY snapshot_id",
+            [snap_ids],
         ).fetchall()
         counts = {r[0]: r[1] for r in count_rows}
         timeline = [
