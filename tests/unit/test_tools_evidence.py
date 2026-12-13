@@ -310,3 +310,14 @@ def test_repeated_identical_collection_creates_no_drift(tmp_path):
         assert events == [], [str(event) for event in events]
     finally:
         twin.close()
+
+
+def test_report_preserves_unobserved_source(tmp_path):
+    db, snap = seed(tmp_path)
+    from contextlib import closing
+    with closing(Twin(db)) as twin:
+        state = {"tools_evidence": _vm_tools_attrs({})["tools_evidence"]}
+        twin.conn.execute("UPDATE node_state SET state_json = ?", [json.dumps(state)])
+        got = tools_for_node(twin, snap, "synthetic-target:u")
+        assert got["source"] is None
+        assert got["current_verdict"] == "unknown"

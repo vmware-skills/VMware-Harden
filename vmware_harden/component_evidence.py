@@ -64,7 +64,7 @@ def tools_for_node(twin: Any, snapshot_id: str, node_id: str | None) -> dict | N
         "target": sanitize(row[1]),
         "node_id": sanitize(node_id),
         "snapshot_id": sanitize(snapshot_id),
-        "source": "vSphere GuestInfo" if evidence else None,
+        "source": "vSphere GuestInfo" if evidence.get("source") == "vSphere GuestInfo" else None,
         "raw_version": text("raw_version"),
         "running_status": text("running_status"),
         "guest_id": text("guest_id"),
