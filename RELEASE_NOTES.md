@@ -1,3 +1,27 @@
+## Unreleased — VM Tools evidence (2026-12-13)
+
+Reported VM violation rows now carry `component_evidence`: the raw snapshot-local
+`guest.toolsVersion`, `guest.toolsRunningStatus` and `guest.guestId` values, in CLI JSON,
+CSV (as a `component_evidence` column) and text output, and in MCP `list_violations` at
+every depth. The evidence reuses the existing batched VM property pass, so no extra
+per-VM request is made; the projection itself performs no remote access. Raw Tools values are never
+mapped to a release, OS or architecture, and `current_verdict` stays `unknown`; the record
+keeps its `unknown_reasons` for disconnected VMs, stopped Tools, sentinel values
+(`0`/`N/A`/`unknown`) and the missing observation time. Absent second-pass gaps do not
+drop the violation rows already collected, and the projection reads snapshot state rather
+than the mutable inventory, so old snapshots report the evidence as uncollected. This
+describes only the reported nodes — not a complete Tools inventory. Real collection and
+platform mapping remain NOT_TESTED.
+
+中文：被报告的 VM 违规行新增 `component_evidence`，携带快照局部的原始 `guest.toolsVersion`、
+`guest.toolsRunningStatus`、`guest.guestId`，出现在 CLI JSON、CSV（`component_evidence` 列）
+与 text 输出，以及 MCP `list_violations` 各 depth。证据复用现有 VM 批量属性读取，不增加每
+VM 请求；投影本身不访问远端。原始 Tools 值不映射为发行版本、OS 或架构，`current_verdict`
+恒为 `unknown`；断连、Tools 未运行、哨兵值（`0`/`N/A`/`unknown`）与缺观测时间都保留在
+`unknown_reasons`。第二次采集缺失不会丢掉已收集的违规行；投影读快照状态而非可变清单，
+旧快照将该项报告为未采集。只描述被报告节点，不是完整 Tools 清单。真实采集与平台映射仍
+NOT_TESTED。
+
 ## v1.21.0 (2026-12-13)
 
 Refresh two verified advisory matrices, retire the unused drift engine, bound scan notes, and add local HyperArmor fleet context without asserting mitigation.
@@ -9,6 +33,7 @@ Validation details and remaining device/SDK limits are retained in the following
 Add `vmware-harden report hyperarmor-context <summary.json>`. It reads a local deployment summary produced by vmware-monitor 2.7.0 or newer (producer: `vmware-monitor hyperarmor-summary --target <console-alias>`; Monitor needs a `hyperarmor_consoles` entry with `url`, `ca_file`, `token_env` and `environment`). It performs no network access and prints a new posture record — all facts `unknown`, empty `target`/`observed_at` — with the counts attached as `hyperarmor_context`; it does not merge into an existing scan record. Output is always JSON (no `--format`; passing one exits 2). `catalog_coverage` comes from the installed Harden package, not from validation of the fleet input. The source is always `unverified_input`: rollout and enrollment counts are context only and never become asset facts, compliance verdicts or mitigation evidence. Invalid, oversized or internally inconsistent summaries are rejected. This adds no MCP tool and does not change the eight-tool server surface. Publish vmware-monitor 2.7.0 before this Harden change in the same batch.
 
 中文：新增 `vmware-harden report hyperarmor-context <summary.json>`，读取由 vmware-monitor 2.7.0 或更新版本生成的本地部署摘要（生产者命令 `vmware-monitor hyperarmor-summary --target <console-alias>`；Monitor 需配置含 `url`、`ca_file`、`token_env`、`environment` 的 `hyperarmor_consoles` 条目）。不联网，输出一条新建的态势记录（facts 全为 `unknown`，`target`/`observed_at` 为空），计数作为 `hyperarmor_context` 附加，不合并进既有扫描记录。输出固定 JSON（无 `--format`，传入以 2 退出）。`catalog_coverage` 来自本机安装的 Harden 包，不是对本次机群输入的验证。来源始终为 `unverified_input`：安装/注册计数仅为上下文，永不升级为资产事实、合规结论或缓解证据。非法、超大或合计不一致的摘要会被拒绝。不新增 MCP 工具，8 个工具的 server 面不变。同一批次先发 vmware-monitor 2.7.0，再发本 Harden 改动。
+
 ### Included change — advisory catalog refresh (2026-12-12, after v1.20.2)
 
 Add VMSA-2020-0023 (CVE-2020-3992) and VMSA-2024-0013 (CVE-2024-37085 and CVE-2024-37086)

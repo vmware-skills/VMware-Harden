@@ -111,6 +111,33 @@ Not judged on these nodes (data missing):
 
 两份清单对应的处理动作不同：前者等采集器补齐，后者查那台节点的连通性与扫描账号权限。
 
+#### VM 违规行上的 Tools 证据
+
+每条被报告的 VM 违规行——JSON/text 报告、CSV 的 `component_evidence` 字段，以及
+MCP `list_violations` 各 depth——都带 `component_evidence`：快照局部的原始 GuestInfo 值
+`guest.toolsVersion`、`guest.toolsRunningStatus`、`guest.guestId`。采集器在原本就读取其他
+VM 安全属性的同一批属性请求中取得它们，因此不增加每 VM 的请求数。
+
+该投影止于观测：
+
+| 字段 | 含义 |
+| --- | --- |
+| `source` | 批量采集跑过时为 `"vSphere GuestInfo"`；没跑过时为 `null`，失败不会被写成「读到了空值」。 |
+| `target`、`node_id`、`snapshot_id` | 该证据所属的快照与被报告节点。 |
+| `raw_version` | vSphere 报告的原始版本字符串，已剥离控制/格式字符；缺失或只有空白时为 `null`。`N/A` 等哨兵值按原样保留。 |
+| `running_status`、`guest_id` | 原始状态与 guest 标识；缺失时为 `null`。 |
+| `collection_completed_at` | 扫描完成时间——是扫描时间，不是 guest 观测时间。 |
+| `release_version`、`platform`、`architecture` | 恒为 `null`——本版本不附带经核实的 Tools build 到发行版本/OS/架构的映射。 |
+| `source_observed_at`、`source_health` | guest 观测时间不可得，源健康为 `unknown`。 |
+| `current_verdict` | 恒为 `unknown`：这不是 CVE 结论。 |
+| `unknown_reasons` | 记录为何不完整——VM 断连、Tools 未运行、哨兵值（`0`、`N/A`、`unknown`）、空值、映射未核实、缺观测时间，或第二次采集未运行。 |
+
+该行只描述已出现在报告中的节点，不是完整 Tools 清单；第二次采集缺失也不会丢掉已有违规行。
+证据读自快照状态而非可变清单，后续采集无法改写旧报告的结论。早于该字段的快照显示为未采集
+（`unknown_reasons` 含 "Tools evidence not collected in this snapshot"）；缺少节点/快照行时
+JSON 与 CSV 为 `null`，text 输出则省略该行 `Component evidence:`。真实采集与平台映射仍
+NOT_TESTED。
+
 
 #### VMRC 复制粘贴的显式配置
 

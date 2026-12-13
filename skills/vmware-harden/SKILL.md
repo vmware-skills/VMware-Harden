@@ -162,6 +162,8 @@ All 8 tools are **read-only** with respect to vSphere/NSX. Writes to the local T
 - **No collector produces the attribute**, so the rule was never run → `coverage.undetermined` with `undetermined_rules` naming the attribute. Collector work.
 - **The rule ran but found no value on a given node** (host unreachable, account lacks the privilege, setting absent on that build) → `coverage.node_checks_undetermined` with `undetermined_node_checks` naming the rule, node and missing attribute. Access work. A rule that found no node of its type at all is listed in `coverage.rules_without_targets`.
 
+VM violation rows also carry `component_evidence`: the raw snapshot-local `guest.toolsVersion`, `guest.toolsRunningStatus` and `guest.guestId` from the existing batched VM pass. It is evidence, not a verdict — no Tools version is mapped to a release/OS/architecture, and gaps (disconnected, stopped, missing) stay explicit. Old snapshots report it as uncollected.
+
 `list_violations` and `scan_target` return the full `coverage` block (`{evaluated, undetermined, total, tracked, complete, undetermined_rules, node_checks_evaluated, node_checks_undetermined, node_checks_total, nodes_affected, node_tracked, undetermined_node_checks, rules_without_targets}`) plus a `note` summarising it. Read it before summarising: when `complete` is false, say what was not checked and never call the estate compliant or clean. `tracked: false` means the snapshot predates coverage tracking; `node_tracked: false` means it predates per-node tracking (pre-v1.10.0) — re-scan rather than assume either.
 
 ## CLI Quick Reference

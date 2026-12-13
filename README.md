@@ -88,6 +88,8 @@ This report is not proof of runtime protection or complete vulnerability coverag
 
 Harden's additive `security_posture` separates exposure, mitigation, patch and baseline. `list_violations` accepts summary/standard/full depth; every projection retains states, dates, source health and gaps. CLI JSON/text/CSV carry catalog limitations; existing historical evidence is preserved. Production report readers do not supply verified control/process evidence, so mitigation/patch remain unknown. Only explicitly verified internal evidence may classify an independent fact; task success, configured mode, a build string or baseline pass never establishes a running fix.
 
+`component_evidence` is the other additive projection: reported VM violation rows carry raw snapshot-local Tools fields (`guest.toolsVersion`, `guest.toolsRunningStatus`, `guest.guestId`) in CLI JSON/CSV/text and in MCP at every depth. It reuses the existing batched VM property pass (the projection itself performs no remote access), never maps a raw Tools version to a release/OS/architecture, and keeps disconnected, stopped and missing-field gaps explicit. It describes only the reported nodes, not a complete Tools inventory, and old snapshots report it as uncollected.
+
 Unreadable enrichment cache or a recorded failed enrichment update keeps prior catalog/cache data and exposes failure health. A failed update records only local non-secret status; it does not replace the old cache or perform another request. No automatic VMSA publishing pipeline is provided. Real host/permissions/data flow/LivePatch validation remains NOT_TESTED; offline tests are separate evidence.
 
 ### HyperArmor fleet context (SP-4, CLI only)

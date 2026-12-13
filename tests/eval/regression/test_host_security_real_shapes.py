@@ -341,7 +341,12 @@ def test_two_vms_sharing_a_bios_uuid_get_no_security_facts(monkeypatch):
     monkeypatch.setitem(sys.modules, "vmware_aiops.ops.inventory", fake)
     got = vms._fetch_vm_security(si=None)
     assert "u-1" not in got
-    assert got["u-2"] == {"secure_boot": True, "hw_version_int": 21}
+    # Exact key set: a duplicate-uuid leak of any other security fact would add
+    # a key, which this catches; checking only the two expected values does not.
+    assert set(got["u-2"]) == {"secure_boot", "hw_version_int", "tools_evidence"}
+    assert got["u-2"]["secure_boot"] is True
+    assert got["u-2"]["hw_version_int"] == 21
+    assert got["u-2"]["tools_evidence"]["current_verdict"] == "unknown"
 
 
 @pytest.mark.unit

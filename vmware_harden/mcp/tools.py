@@ -72,6 +72,9 @@ def list_violations(
     `offset`, so a large estate can't flood the LLM/MCP context. Returns an
     envelope: {violations: [...], total, limit, offset, has_more} where `total`
     is the full matching count so nothing is silently hidden — page with `offset`.
+    VM rows also carry `component_evidence`: raw snapshot-local GuestInfo Tools
+    values and their gaps. It is evidence only — no release mapping and no CVE
+    verdict (`current_verdict` is always `unknown`).
     """
     from typing import get_args
 
@@ -80,6 +83,7 @@ def list_violations(
     from vmware_harden.advisories.catalog import load_catalog
     from vmware_harden.baselines.model import Severity
     from vmware_harden.checks.coverage import coverage_for
+    from vmware_harden.component_evidence import tools_for_node
     from vmware_harden.posture import catalog_coverage, report_posture
     from vmware_harden.store.schema import SEVERITY_RANK_SQL
     from vmware_harden.store.twin import Twin
@@ -167,6 +171,7 @@ def list_violations(
                         target=latest.get("target"),
                         node_id=r[2],
                     ),
+                    "component_evidence": tools_for_node(twin, latest["id"], r[2]),
                 }
             )
         # Same reason as scan_target: an empty (or short) violations list is not

@@ -165,7 +165,9 @@ The counts beside them are always complete.
       "severity": "high",
       "baseline_id": "cis-vmware-esxi-8.0-subset",
       "evidence": { "id": "host-esxi-01", "name": "esxi-01",
-                    "category": "patching", "title": "Ensure ESXi build is current" }
+                    "category": "patching", "title": "Ensure ESXi build is current" },
+      "component_evidence": { "raw_version": "12389", "current_verdict": "unknown",
+                              "unknown_reasons": ["..."] }
     }
   ],
   "total": 1,

@@ -21,6 +21,7 @@ from vmware_harden.collectors.dfw import DFWCollector
 from vmware_harden.collectors.hosts import HostCollector
 from vmware_harden.collectors.vcenter import VCenterCollector
 from vmware_harden.collectors.vms import VMCollector
+from vmware_harden.component_evidence import tools_for_node
 from vmware_harden.install import COLLECTORS_EXTRA, ISOLATION_NOTE, install_extra
 from vmware_harden.store.twin import Twin
 
@@ -300,6 +301,7 @@ _CSV_FIELDS = (
     "kev_refreshed_at",
     "reason",
     "security_posture",
+    "component_evidence",
 )
 
 
@@ -418,6 +420,12 @@ def _write_csv(rows: list, twin: Twin | None = None, snapshot_id: str | None = N
                 "kev_refreshed_at": ev.get("kev_refreshed_at") or "",
                 "reason": ev.get("reason", ""),
                 "security_posture": json.dumps(posture(ev, node), ensure_ascii=False),
+                "component_evidence": json.dumps(
+                    tools_for_node(twin, snapshot_id, node)
+                    if twin is not None and snapshot_id
+                    else None,
+                    ensure_ascii=False,
+                ),
             }
         )
     if twin is not None and snapshot_id is not None:
@@ -536,6 +544,7 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
                         node_id=r[1],
                         source_health="stale" if standing["later_unfinished"] else "ok",
                     ),
+                    "component_evidence": tools_for_node(twin, latest["id"], r[1]),
                 }
                 for r in rows
             ]
@@ -604,6 +613,9 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
                         f"  [{r[3].upper():8s}] {r[0]:30s} {r[1]} ({r[2]})"
                         f"{_advisory_suffix(r[4])}"
                     )
+                    component = tools_for_node(twin, latest["id"], r[1])
+                    if component is not None:
+                        typer.echo("    Component evidence: " + json.dumps(component))
                     typer.echo(
                         "    Security posture: "
                         + json.dumps(

@@ -38,12 +38,14 @@ _FAMILY = Path(__file__).resolve().parents[4]
 #: ``(declared_set, sibling_repo, module_path, function, keys_the_collector_adds)``
 #:
 #: The last element is what the harden-side collector stamps on afterwards —
-#: ``id`` from ``_shape_vm``, ``name`` from ``_shape_dfw`` — so it is legitimately
-#: producible without appearing in the upstream literal.
+#: ``id`` from ``_shape_vm``, ``name`` from ``_shape_dfw``, ``tools_evidence``
+#: from the batched GuestInfo pass in ``_fetch_vm_security`` — so it is
+#: legitimately producible without appearing in the upstream literal.
 _CASES = [
     pytest.param(
         PRODUCIBLE_VM_ATTRS, "VMware-AIops",
-        "vmware_aiops/ops/inventory.py", "list_vms", {"id"} | _VM_SECURITY_ATTRS,
+        "vmware_aiops/ops/inventory.py", "list_vms",
+        {"id", "tools_evidence"} | _VM_SECURITY_ATTRS,
         id="vm",
     ),
     pytest.param(
