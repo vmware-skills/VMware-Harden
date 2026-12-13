@@ -253,10 +253,12 @@ fixed or other-product CVEs do not contribute to that node's KEV flag. Each rule
 the advisory's severity. Verdicts describe build exposure; guest configuration and
 exploitability require separate evidence. Missing mappings remain unknown.
 
-The advisory coverage boundary remains **2026-10-19**. Shipped KEV flags were checked
-against CISA snapshot **2026.11.06** on 2026-11-08; their provenance is separate from a
-user's optional online refresh. Updating an entry does not imply that every newer
-advisory has been added.
+The advisory coverage boundary is **2026-12-12**. Two response matrices (VMSA-2020-0023
+and VMSA-2024-0013) were read on that date and their ESXi fixes added from the build
+printed in the matrix, confirmed on the matching release-notes build line; the Broadcom
+build-number KB was unreadable. Shipped KEV flags were rechecked against CISA snapshot
+**2026.12.11** on 2026-12-12; their provenance is separate from a user's optional online
+refresh. Updating these entries does not imply that every newer advisory has been added.
 
 **Optional refresh.** `vmware-harden advisories update` downloads the CISA KEV feed (and, with
 `--nvd`, NVD scores) into `~/.vmware-harden/advisories-cache.json`, which the catalog loader
@@ -441,9 +443,10 @@ names remain coverage gaps instead of absence findings; a measured empty DFW
 inventory can still establish absence. NSX positive live validation is pending.
 
 `posture_drift` remains an intentionally reserved, unit-tested baseline-evolution
-helper; it is not a CLI/MCP feature. `diff_snapshots` is the supported pairwise
-library comparison, including persistence and scan-scope tests; the CLI uses
-the current drift path. Their existence does not establish dead-code defects
-or justify deleting library entry points. 9.x-specific controls are not added
+helper; it is not a CLI/MCP feature. Drift has one engine: `diff_since_prior`
+compares a scan with the latest prior scan that collected each node type, and
+`persist_events` stores its result. The retired pairwise comparison
+(`diff_snapshots`) had drifted from production semantics and was removed rather
+than kept as an unused library entry point. 9.x-specific controls are not added
 without an authoritative control definition and evidence source; inherited
 baselines do not prove 9.x appliance validation.

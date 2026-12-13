@@ -175,27 +175,6 @@ class TestWhatCountsAsCollected:
 
 
 @pytest.mark.integration
-def test_both_engines_agree_about_a_zero_row_base(tmp_path: Path):
-    """`diff_snapshots` kept the semantics round three reverted.
-
-    Two test files asserted opposite outcomes for this estate and both passed,
-    because one of them drove code no scan calls any more.
-    """
-    from vmware_harden.drift.diff import diff_snapshots
-
-    db = str(tmp_path / "t.duckdb")
-    first = _scan(db, HOST_AND_VM, vms=[])
-    second = _scan(db, HOST_AND_VM, vms=[VM_1])
-    twin = Twin(Path(db))
-    try:
-        per_type, _ = diff_since_prior(twin, second)
-        pairwise = diff_snapshots(twin, first, second)
-        assert [(e.node_id, e.field) for e in pairwise] == [(e.node_id, e.field) for e in per_type]
-    finally:
-        twin.close()
-
-
-@pytest.mark.integration
 def test_scans_sharing_a_start_timestamp_still_find_their_base(tmp_path: Path):
     """`scan_started_at <` dropped the base entirely; the old query keyed on id."""
     db = str(tmp_path / "t.duckdb")

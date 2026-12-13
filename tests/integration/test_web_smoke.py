@@ -125,6 +125,20 @@ def test_summary_empty_twin_shows_no_scans_message(app_with_db):
 
 
 @pytest.mark.integration
+def test_violations_are_ranked_critical_first(app_with_violations):
+    """Bound severity names in the ORDER BY must sort like the shared CASE.
+
+    The query used to interpolate `SEVERITY_RANK_SQL` and carry a B608
+    suppression; binding the names removes the string-built SQL without changing
+    the rank.
+    """
+    client = TestClient(app_with_violations)
+    text = client.get("/violations").text
+    order = {rid: text.index(rid) for rid in ("rule-c1", "rule-h1", "rule-m1", "rule-l1")}
+    assert order["rule-c1"] < order["rule-h1"] < order["rule-m1"] < order["rule-l1"]
+
+
+@pytest.mark.integration
 def test_violations_page_renders(app_with_violations):
     client = TestClient(app_with_violations)
     r = client.get("/violations")

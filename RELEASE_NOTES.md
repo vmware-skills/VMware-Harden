@@ -3,6 +3,16 @@
 Add `vmware-harden report hyperarmor-context <summary.json>`. It reads a local deployment summary produced by vmware-monitor 2.7.0 or newer (producer: `vmware-monitor hyperarmor-summary --target <console-alias>`; Monitor needs a `hyperarmor_consoles` entry with `url`, `ca_file`, `token_env` and `environment`). It performs no network access and prints a new posture record — all facts `unknown`, empty `target`/`observed_at` — with the counts attached as `hyperarmor_context`; it does not merge into an existing scan record. Output is always JSON (no `--format`; passing one exits 2). `catalog_coverage` comes from the installed Harden package, not from validation of the fleet input. The source is always `unverified_input`: rollout and enrollment counts are context only and never become asset facts, compliance verdicts or mitigation evidence. Invalid, oversized or internally inconsistent summaries are rejected. This adds no MCP tool and does not change the eight-tool server surface. Publish vmware-monitor 2.7.0 before this Harden change in the same batch.
 
 中文：新增 `vmware-harden report hyperarmor-context <summary.json>`，读取由 vmware-monitor 2.7.0 或更新版本生成的本地部署摘要（生产者命令 `vmware-monitor hyperarmor-summary --target <console-alias>`；Monitor 需配置含 `url`、`ca_file`、`token_env`、`environment` 的 `hyperarmor_consoles` 条目）。不联网，输出一条新建的态势记录（facts 全为 `unknown`，`target`/`observed_at` 为空），计数作为 `hyperarmor_context` 附加，不合并进既有扫描记录。输出固定 JSON（无 `--format`，传入以 2 退出）。`catalog_coverage` 来自本机安装的 Harden 包，不是对本次机群输入的验证。来源始终为 `unverified_input`：安装/注册计数仅为上下文，永不升级为资产事实、合规结论或缓解证据。非法、超大或合计不一致的摘要会被拒绝。不新增 MCP 工具，8 个工具的 server 面不变。同一批次先发 vmware-monitor 2.7.0，再发本 Harden 改动。
+## Unreleased — advisory catalog refresh (2026-12-12, after v1.20.2)
+
+Add VMSA-2020-0023 (CVE-2020-3992) and VMSA-2024-0013 (CVE-2024-37085 and CVE-2024-37086)
+from the build explicitly named in each VMSA response matrix: ESXi 7.0 Update 1a build
+17119627, ESXi 8.0 Update 3 build 24022510, and ESXi 7.0 Update 3sq build 23794019. ESXi 7.0
+has no patch for CVE-2024-37085 and remains affected; vCenter remains unknown because its
+rows are version labels without a build. The Broadcom build-number KB could not be read, so
+these builds are sourced from the matrix and the matching release-notes build line, not the
+KB. KEV flags were rechecked against CISA snapshot 2026.12.11. No version, package or release
+is made by this change.
 
 ## v1.20.2 (2026-12-12) — Security posture and unverified advisory drafts
 
