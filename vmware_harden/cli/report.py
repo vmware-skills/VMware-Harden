@@ -11,6 +11,7 @@ app = typer.Typer()
 @app.callback(invoke_without_command=True)
 @cli_local("reads violations from the local compliance database")
 def show(
+    ctx: typer.Context,
     db: str = typer.Option(
         "~/.vmware-harden/twin.duckdb", envvar="VMWARE_HARDEN_DB",
         help="Path to Twin database file.",
@@ -21,6 +22,8 @@ def show(
     ),
 ) -> None:
     """Show the last scan's violations."""
+    if ctx.invoked_subcommand is not None:
+        return
     from vmware_harden.cli.runner import run_report
 
     if format not in ("text", "json", "csv"):
@@ -32,3 +35,24 @@ def show(
         typer.echo("--limit must be >= 1.", err=True)
         raise typer.Exit(code=2)
     run_report(db=db, format=format, limit=limit)
+
+
+@app.command("hyperarmor-context")
+@cli_local("reads a local HyperArmor summary file without network access")
+def hyperarmor_context(path: str = typer.Argument(..., help="Local Monitor summary JSON.")) -> None:
+    """Show fleet context alongside unknown asset posture; it proves no mitigation."""
+    import json
+    from pathlib import Path
+
+    from vmware_harden.hyperarmor_context import posture_with_context
+
+    try:
+        with Path(path).open(mode="rb") as handle:
+            raw = handle.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024:
+            raise ValueError("invalid input")
+        result = posture_with_context(json.loads(raw))
+    except (OSError, ValueError, UnicodeError):
+        typer.echo("Invalid HyperArmor context.", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(json.dumps(result, default=str, ensure_ascii=True))
