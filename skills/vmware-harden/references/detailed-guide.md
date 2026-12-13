@@ -113,6 +113,39 @@ per-node case was, too. See RELEASE_NOTES.md.
 The two lists call for different work: the first is waiting on a collector, the
 second on that node's reachability and the scanning account's privileges.
 
+#### VM Tools evidence on violation rows
+
+Every reported VM violation row — JSON and text reports, the CSV
+`component_evidence` field, and MCP `list_violations` at all depths — carries
+`component_evidence`: the raw snapshot-local GuestInfo values
+`guest.toolsVersion`, `guest.toolsRunningStatus` and `guest.guestId`. The
+collector reads them in the same batched property pass that already gathers the
+other VM security attributes, so adding them costs no extra per-VM request.
+
+The projection deliberately stops at observation:
+
+| Field | Meaning |
+| --- | --- |
+| `source` | `"vSphere GuestInfo"` when the batched pass ran; `null` when it did not, so a failed pass is never dressed as an empty read. |
+| `target`, `node_id`, `snapshot_id` | Which snapshot and reported node this evidence belongs to. |
+| `raw_version` | The version string vSphere reported, with control/format characters stripped; `null` when absent or only whitespace. Sentinels such as `N/A` stay visible as what was reported. |
+| `running_status`, `guest_id` | Raw status and guest identifier; `null` when absent. |
+| `collection_completed_at` | When the scan finished — a scan time, not a guest observation time. |
+| `release_version`, `platform`, `architecture` | Always `null` — no verified mapping from a Tools build to a release, OS or architecture ships with this version. |
+| `source_observed_at`, `source_health` | Guest observation time is unavailable and source health is `unknown`. |
+| `current_verdict` | Always `unknown`: this is not a CVE verdict. |
+| `unknown_reasons` | Why the record is incomplete — disconnected VM, Tools not running, sentinel values (`0`, `N/A`, `unknown`), blank values, unverified mapping, missing observation time, or a second pass that did not run. |
+
+The row describes only the nodes that appear in an existing report; it is not a
+complete Tools inventory, and a missing second pass never drops the violation
+rows it already had. Evidence is read from the snapshot state, not the mutable
+inventory, so a later collection cannot rewrite what an old report said. A
+snapshot that predates the fields reports the evidence as uncollected
+(`unknown_reasons: ["Tools evidence not collected in this snapshot"]`). A
+missing node or snapshot row yields `null` in JSON and CSV; text output omits
+the `Component evidence:` line instead. Real collection and platform mapping
+remain NOT_TESTED.
+
 
 #### Offline / Air-Gapped Install (from source)
 

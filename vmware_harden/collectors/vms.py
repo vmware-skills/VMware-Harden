@@ -1,6 +1,8 @@
 """VM inventory collector. Pulls VM data via vmware-aiops."""
 import logging
 
+from vmware_policy import sanitize
+
 from vmware_harden.collectors.base import Collector
 
 log = logging.getLogger(__name__)
@@ -32,14 +34,67 @@ PRODUCIBLE_VM_ATTRS: frozenset[str] = frozenset(
         "tools_status",
         "id",
     }
-) | _VM_SECURITY_ATTRS
+) | _VM_SECURITY_ATTRS | {"tools_evidence"}
 
 #: Properties read for the per-VM security facts, in one batched pass.
 _VM_SECURITY_PATHS: tuple[str, ...] = (
     "config.uuid", "config.bootOptions", "config.version", "runtime.connectionState",
     "config.migrateEncryption", "config.keyId", "config.hardware.device", "datastore",
-    "config.extraConfig",
+    "config.extraConfig", "guest.toolsVersion", "guest.toolsRunningStatus", "guest.guestId",
 )
+
+
+def _vm_tools_attrs(props: dict) -> dict:
+    """Raw GuestInfo evidence, never a Tools release/OS/architecture mapping.
+
+    The SDK reports toolsVersion as a string (often an internal numeric id).
+    Its presence, or toolsRunningStatus, does not prove a particular CVE fixed.
+    No server/guest observation timestamp is supplied by these properties.
+
+    ``props`` empty means the second security pass never ran: nothing was
+    observed, so the source is null rather than a claim that GuestInfo was read
+    and found empty. Callers that hold a snapshot can project the scan time from
+    the snapshots table; it is deliberately not stored here, because it changes
+    every scan and would read as drift against an otherwise identical VM.
+    """
+    def field(key: str) -> str | None:
+        value = props.get(key)
+        if not isinstance(value, str) or len(value) > 128:
+            return None
+        cleaned = sanitize(value)
+        return cleaned if cleaned.strip() else None
+
+    version = field("guest.toolsVersion")
+    running = field("guest.toolsRunningStatus")
+    guest_id = field("guest.guestId")
+    if props:
+        gaps = [
+            "release/platform/architecture mapping unverified",
+            "guest observation time unavailable",
+        ]
+        if props.get("runtime.connectionState") != "connected":
+            gaps.append(
+                "VM disconnected or connection state unavailable; cached properties possible"
+            )
+        if not version or version in {"0", "N/A", "unknown"}:
+            gaps.append("Tools version unavailable or sentinel")
+        if running != "guestToolsRunning":
+            gaps.append("Tools not running or running state unavailable")
+    else:
+        gaps = ["second security pass unavailable; Tools evidence not observed"]
+    return {"tools_evidence": {
+        "source": "vSphere GuestInfo" if props else None,
+        "raw_version": version,
+        "running_status": running,
+        "guest_id": guest_id,
+        "release_version": None,
+        "platform": None,
+        "architecture": None,
+        "source_observed_at": None,
+        "source_health": "unknown",
+        "current_verdict": "unknown",
+        "unknown_reasons": gaps,
+    }}
 
 
 def _vm_security_attrs(props: dict, datastore_types: dict[str, str] | None = None) -> dict:
@@ -161,7 +216,7 @@ def _fetch_vm_security(si: object) -> dict[str, dict]:
             continue
         if uuid in by_uuid:
             seen_twice.add(uuid)
-        by_uuid[uuid] = _vm_security_attrs(props, types)
+        by_uuid[uuid] = {**_vm_security_attrs(props, types), **_vm_tools_attrs(props)}
     return {u: a for u, a in by_uuid.items() if u not in seen_twice}
 
 
@@ -206,12 +261,11 @@ def _shape_vm(vm: dict, security: dict | None = None) -> dict:
     """
     uuid = vm.get("uuid")
     vm_id = uuid if uuid and uuid != "N/A" else vm.get("name", "")
-    return {**vm, **(security or {}), "id": vm_id}
+    return {**vm, **_vm_tools_attrs({}), **(security or {}), "id": vm_id}
 
 
 class VMCollector(Collector):
     """Collect VM inventory and write to Twin."""
 
     def collect(self, snapshot_id: str, target: str) -> int:
-        vms = _fetch_vms(target)
-        return self._persist_groups(snapshot_id, target, [(vms, "vm", "VM")])
+        return self._persist_groups(snapshot_id, target, [(_fetch_vms(target), "vm", "VM")])

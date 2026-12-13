@@ -88,6 +88,8 @@ Agent 宿主安装见本模块的[配置指南](https://github.com/vmware-skills
 
 Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`list_violations` summary/standard/full均保留状态、时间、源健康与缺口。CLI JSON/text/CSV带目录限制，不改旧历史证据。生产报告没有verified控制/进程证据输入，缓解/补丁保持unknown；仅明确核实的内部证据可判独立事实，任务成功/配置模式/build字符串/基线pass均不证明补丁正在运行。
 
+`component_evidence` 是另一项附加投影：VM 违规行在 CLI JSON/CSV/text 与 MCP 各 depth 中携带快照局部的原始 Tools 字段（`guest.toolsVersion`、`guest.toolsRunningStatus`、`guest.guestId`）。它复用现有 VM 批量属性读取（投影本身不访问远端），不把原始 Tools 版本映射为发行版本/OS/架构，并显式保留断连、未运行与字段缺失的缺口。它只描述被报告节点，不是完整 Tools 清单；旧快照显示为未采集。
+
 坏富化cache或已记录失败更新保旧目录/cache并暴露失败健康。更新失败只记录本地非秘密状态，不覆盖旧cache或多发请求。不提供自动VMSA发布流程。真实host/权限/数据流/LivePatch仍NOT_TESTED，离线测试分列。
 
 ### HyperArmor 机群上下文（SP-4，仅 CLI）
