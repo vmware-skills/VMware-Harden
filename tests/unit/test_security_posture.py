@@ -50,7 +50,7 @@ def test_stale_does_not_hide_historical_or_invent_zero():
     r = four_facts("fixed", cov)
     assert r["facts"]["exposure"]["status"] == "unknown"
     assert r["facts"]["exposure"]["historical_catalog_verdict"] == "fixed"
-    assert cov["catalog_as_of"] == "2026-10-19"
+    assert cov["catalog_as_of"] == "2026-12-12"
     assert cov["uncovered_count"] is None and cov["uncovered"]
 
 
@@ -72,7 +72,9 @@ def test_failed_refresh_status_survives_reader(tmp_path, monkeypatch):
     from vmware_harden.advisories import catalog as mod
 
     monkeypatch.setattr(mod, "cache_path", lambda: tmp_path / "cache.json")
-    (tmp_path / "advisories-refresh-status.json").write_text(json.dumps({"status": "failed"}), encoding="utf-8")
+    (tmp_path / "advisories-refresh-status.json").write_text(
+        json.dumps({"status": "failed"}), encoding="utf-8"
+    )
     mod.reset_cache()
     assert mod.load_catalog().cache_health == "failed"
 

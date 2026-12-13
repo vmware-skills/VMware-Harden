@@ -1,3 +1,14 @@
+## Unreleased — advisory catalog refresh (2026-12-12, after v1.20.2)
+
+Add VMSA-2020-0023 (CVE-2020-3992) and VMSA-2024-0013 (CVE-2024-37085 and CVE-2024-37086)
+from the build explicitly named in each VMSA response matrix: ESXi 7.0 Update 1a build
+17119627, ESXi 8.0 Update 3 build 24022510, and ESXi 7.0 Update 3sq build 23794019. ESXi 7.0
+has no patch for CVE-2024-37085 and remains affected; vCenter remains unknown because its
+rows are version labels without a build. The Broadcom build-number KB could not be read, so
+these builds are sourced from the matrix and the matching release-notes build line, not the
+KB. KEV flags were rechecked against CISA snapshot 2026.12.11. No version, package or release
+is made by this change.
+
 ## v1.20.2 (2026-12-12) — Security posture and unverified advisory drafts
 
 Separate exposure, mitigation, patch and baseline evidence; preserve failed cache health and provide unverified KEV draft discovery. No new verified vendor response matrix.

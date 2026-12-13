@@ -1,7 +1,11 @@
 # Release → build snapshot, copied from Broadcom's build-number KB articles.
 #
-# Only releases the catalog names are listed. Each row was read from the raw
-# KB page on the retrieval date below (not from a summary of it), and
+# Only releases the catalog names are listed. Rows present before 2026-12-12
+# were read from the raw KB page on the retrieval date below (not from a
+# summary of it). Rows added on 2026-12-12 were read from the build printed in
+# the VMSA response matrix and on the matching release-notes build line,
+# because the build KB could not be read that day; their provenance is named
+# next to each row and in catalog.yaml.
 # tests/unit/test_advisory_catalog.py checks every catalog fix against this file.
 #
 # ESXi:    https://knowledge.broadcom.com/external/article/316595/build-numbers-and-versions-of-vmware-esx.html
@@ -25,3 +29,15 @@ releases:
   - {product: esxi, label: "ESX 9.0.2.0100", version: "9.0.2.0100", build: 25595025, released: 2026-07-26}
   - {product: esxi, label: "ESX 9.1.0.0200", version: "9.1.0.0200", build: 25557999, released: 2026-07-13}
   - {product: esxi, label: "ESX 9.1.0.0", version: "9.1.0.0", build: 25370933, released: 2026-05-12}
+  # Added 2026-12-12 from VMSA-2020-0023 section 3a
+  # (ESXi70U1a-17119627) and the ESXi 7.0 Update 1a release notes
+  # ("04 NOV 2020 | ISO Build 17119627"). Not from the build KB.
+  - {product: esxi, label: "ESXi 7.0 Update 1a", version: "7.0.1", build: 17119627, released: 2020-11-04}
+  # Added 2026-12-12 from VMSA-2024-0013 sections 3a/3b
+  # (ESXi80U3-24022510) and the ESXi 8.0 Update 3 release notes
+  # ("25 JUN 2024 | ISO Build 24022510"). Not from the build KB.
+  - {product: esxi, label: "ESXi 8.0 Update 3", version: "8.0.3", build: 24022510, released: 2024-06-25}
+  # Added 2026-12-12 from VMSA-2024-0013 section 3b
+  # (ESXi70U3sq-23794019) and the ESXi 7.0 Update 3q release notes' Security
+  # Only image entry (MAY 21 2024). Not from the build KB.
+  - {product: esxi, label: "ESXi 7.0 Update 3sq", version: "7.0.3", build: 23794019, released: 2024-05-21}
