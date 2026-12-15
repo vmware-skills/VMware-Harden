@@ -5,6 +5,8 @@ on:
   pull_request:
 permissions:
   contents: read
+env:
+  _TYPER_FORCE_DISABLE_TERMINAL: "1"
 jobs:
   local-tests:
     runs-on: ubuntu-latest
@@ -13,6 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: VMware-Harden
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: '3.12'
