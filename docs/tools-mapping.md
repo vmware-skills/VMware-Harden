@@ -14,10 +14,16 @@ Repeated ESXi rows for one code have the same Tools version/build.
 
 | Raw code | Release | Tools build | Windows package directory |
 | --- | --- | --- | --- |
+| 12352 | 12.2.0 | 21223074 | [x64, x86](https://packages.vmware.com/tools/releases/12.2.0/windows/) |
+| 12416 | 12.4.0 | 23259341 | [arm, x64, x86](https://packages.vmware.com/tools/releases/12.4.0/windows/) |
+| 12448 | 12.5.0 | 24276846 | [arm, x64](https://packages.vmware.com/tools/releases/12.5.0/windows/) |
+| 13312 | 13.0.0 | 24696409 | [arm, x64](https://packages.vmware.com/tools/releases/13.0.0/windows/) |
+| 13322 | 13.0.10 | 25056151 | Package directory unverified |
 | 12389 | 12.3.5 | 22544099 | [arm, x64, x86](https://packages.vmware.com/tools/releases/12.3.5/windows/) |
 | 12453 | 12.5.5 | 25704436 | [arm, x64](https://packages.vmware.com/tools/releases/12.5.5/windows/) |
 | 12454 | 12.5.6 | 25941300 | [arm, x64](https://packages.vmware.com/tools/releases/12.5.6/windows/) |
 | 13349 | 13.1.5 | 25544008 | [arm, x64](https://packages.vmware.com/tools/releases/13.1.5/windows/) |
+| 13350 | 13.1.6 | 25833820 | [arm, x64](https://packages.vmware.com/tools/releases/13.1.6/windows/) |
 | 13354 | 13.1.10 | 25901045 | [arm, x64](https://packages.vmware.com/tools/releases/13.1.10/windows/) |
 
 Architecture labels above are the publisher's directory labels. They are not

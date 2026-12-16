@@ -12,10 +12,16 @@ Setup/About 版本和 Tools build。ESXi 列表示捆绑交付，不是主机兼
 
 | Raw code | 发行版本 | Tools build | Windows 包目录 |
 | --- | --- | --- | --- |
+| 12352 | 12.2.0 | 21223074 | [x64, x86](https://packages.vmware.com/tools/releases/12.2.0/windows/) |
+| 12416 | 12.4.0 | 23259341 | [arm, x64, x86](https://packages.vmware.com/tools/releases/12.4.0/windows/) |
+| 12448 | 12.5.0 | 24276846 | [arm, x64](https://packages.vmware.com/tools/releases/12.5.0/windows/) |
+| 13312 | 13.0.0 | 24696409 | [arm, x64](https://packages.vmware.com/tools/releases/13.0.0/windows/) |
+| 13322 | 13.0.10 | 25056151 | 包目录未核实 |
 | 12389 | 12.3.5 | 22544099 | [arm、x64、x86](https://packages.vmware.com/tools/releases/12.3.5/windows/) |
 | 12453 | 12.5.5 | 25704436 | [arm、x64](https://packages.vmware.com/tools/releases/12.5.5/windows/) |
 | 12454 | 12.5.6 | 25941300 | [arm、x64](https://packages.vmware.com/tools/releases/12.5.6/windows/) |
 | 13349 | 13.1.5 | 25544008 | [arm、x64](https://packages.vmware.com/tools/releases/13.1.5/windows/) |
+| 13350 | 13.1.6 | 25833820 | [arm, x64](https://packages.vmware.com/tools/releases/13.1.6/windows/) |
 | 13354 | 13.1.10 | 25901045 | [arm、x64](https://packages.vmware.com/tools/releases/13.1.10/windows/) |
 
 架构标签沿用发布方目录名，不从 `guest_id` 推断。此子集外的代码、哨兵、数字类型及

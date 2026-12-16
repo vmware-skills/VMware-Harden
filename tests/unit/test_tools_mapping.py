@@ -12,6 +12,7 @@ from vmware_harden.tools_mapping import tools_release_mapping
         ("12453", "12.5.5", "25704436"),
         ("12454", "12.5.6", "25941300"),
         ("13349", "13.1.5", "25544008"),
+        ("13350", "13.1.6", "25833820"),
         ("13354", "13.1.10", "25901045"),
     ],
 )
@@ -72,3 +73,20 @@ def test_platform_branch_restrictions_are_preserved():
     assert windows["fixed_versions"]["13.x"] == "13.1.5.0"
     assert mixed["fixed_versions"]["13.x"] == "13.1.10.0"
     assert newer["applicability"] == "unknown"
+
+
+@pytest.mark.parametrize("raw,version,build,architectures", [
+    ('12352', '12.2.0', '21223074', ['x64', 'x86']),
+    ('12416', '12.4.0', '23259341', ['arm', 'x64', 'x86']),
+    ('12448', '12.5.0', '24276846', ['arm', 'x64']),
+    ('13312', '13.0.0', '24696409', ['arm', 'x64']),
+    ('13322', '13.0.10', '25056151', []),
+])
+def test_observed_estate_codes_have_exact_catalog_rows(raw, version, build, architectures):
+    got = tools_release_mapping(raw)
+    assert got["status"] == "catalog_match"
+    assert got["release"]["release_version"] == version
+    assert got["release"]["tools_build"] == build
+    platforms = got["release"]["package_platforms"]
+    assert (platforms[0]["architecture_labels"] if platforms else []) == architectures
+    assert got["applicability"] == "unknown"

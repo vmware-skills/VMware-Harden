@@ -1,8 +1,23 @@
 {
-  "reviewed_at": "2026-12-16",
+  "reviewed_at": "2026-12-17",
   "scope": "selected official raw-code mappings; package availability and advisory rows are separate from observed guest facts",
   "release_source": "https://packages.vmware.com/tools/versions",
   "releases": {
+    "12352": {
+      "release_version": "12.2.0",
+      "tools_build": "21223074",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "x64",
+            "x86"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/12.2.0/windows/"
+        }
+      ]
+    },
     "12389": {
       "release_version": "12.3.5",
       "tools_build": "22544099",
@@ -16,6 +31,37 @@
             "x86"
           ],
           "source": "https://packages.vmware.com/tools/releases/12.3.5/windows/"
+        }
+      ]
+    },
+    "12416": {
+      "release_version": "12.4.0",
+      "tools_build": "23259341",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64",
+            "x86"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/12.4.0/windows/"
+        }
+      ]
+    },
+    "12448": {
+      "release_version": "12.5.0",
+      "tools_build": "24276846",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/12.5.0/windows/"
         }
       ]
     },
@@ -49,6 +95,27 @@
         }
       ]
     },
+    "13312": {
+      "release_version": "13.0.0",
+      "tools_build": "24696409",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/13.0.0/windows/"
+        }
+      ]
+    },
+    "13322": {
+      "release_version": "13.0.10",
+      "tools_build": "25056151",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
     "13349": {
       "release_version": "13.1.5",
       "tools_build": "25544008",
@@ -61,6 +128,21 @@
             "x64"
           ],
           "source": "https://packages.vmware.com/tools/releases/13.1.5/windows/"
+        }
+      ]
+    },
+    "13350": {
+      "release_version": "13.1.6",
+      "tools_build": "25833820",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/13.1.6/windows/"
         }
       ]
     },
