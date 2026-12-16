@@ -18,6 +18,7 @@ Repeated ESXi rows for one code have the same Tools version/build.
 | 12453 | 12.5.5 | 25704436 | [arm, x64](https://packages.vmware.com/tools/releases/12.5.5/windows/) |
 | 12454 | 12.5.6 | 25941300 | [arm, x64](https://packages.vmware.com/tools/releases/12.5.6/windows/) |
 | 13349 | 13.1.5 | 25544008 | [arm, x64](https://packages.vmware.com/tools/releases/13.1.5/windows/) |
+| 13350 | 13.1.6 | 25833820 | [arm, x64](https://packages.vmware.com/tools/releases/13.1.6/windows/) |
 | 13354 | 13.1.10 | 25901045 | [arm, x64](https://packages.vmware.com/tools/releases/13.1.10/windows/) |
 
 Architecture labels above are the publisher's directory labels. They are not

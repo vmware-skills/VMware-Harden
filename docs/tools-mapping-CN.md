@@ -16,6 +16,7 @@ Setup/About 版本和 Tools build。ESXi 列表示捆绑交付，不是主机兼
 | 12453 | 12.5.5 | 25704436 | [arm、x64](https://packages.vmware.com/tools/releases/12.5.5/windows/) |
 | 12454 | 12.5.6 | 25941300 | [arm、x64](https://packages.vmware.com/tools/releases/12.5.6/windows/) |
 | 13349 | 13.1.5 | 25544008 | [arm、x64](https://packages.vmware.com/tools/releases/13.1.5/windows/) |
+| 13350 | 13.1.6 | 25833820 | [arm, x64](https://packages.vmware.com/tools/releases/13.1.6/windows/) |
 | 13354 | 13.1.10 | 25901045 | [arm、x64](https://packages.vmware.com/tools/releases/13.1.10/windows/) |
 
 架构标签沿用发布方目录名，不从 `guest_id` 推断。此子集外的代码、哨兵、数字类型及

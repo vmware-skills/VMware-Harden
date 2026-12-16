@@ -1,5 +1,5 @@
 {
-  "reviewed_at": "2026-12-16",
+  "reviewed_at": "2026-12-17",
   "scope": "selected official raw-code mappings; package availability and advisory rows are separate from observed guest facts",
   "release_source": "https://packages.vmware.com/tools/versions",
   "releases": {
@@ -61,6 +61,21 @@
             "x64"
           ],
           "source": "https://packages.vmware.com/tools/releases/13.1.5/windows/"
+        }
+      ]
+    },
+    "13350": {
+      "release_version": "13.1.6",
+      "tools_build": "25833820",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/13.1.6/windows/"
         }
       ]
     },
