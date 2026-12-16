@@ -5,6 +5,8 @@ from typing import Any
 
 from vmware_policy import sanitize
 
+from vmware_harden.tools_mapping import tools_release_mapping
+
 #: Reported when snapshot state carries no reasons of its own. Kept as the
 #: projection's own disclaimer so a tampered or older state cannot turn an
 #: evidence record into a verdict.
@@ -26,7 +28,7 @@ def tools_for_node(twin: Any, snapshot_id: str, node_id: str | None) -> dict | N
     """Read this snapshot's VM state, never the mutable nodes.attrs/latest scan.
 
     This is evidence attached to a reported node, not estate-wide Tools coverage.
-    All report depths retain the same unknown verdict. No release mapping exists.
+    All report depths retain the same unknown verdict. Catalog mapping is separate.
     ``collection_completed_at`` is when the scan finished, not when the guest was
     observed; the guest time stays unavailable. Both it and the snapshot identity
     are derived here rather than stored, so an unchanged VM does not drift.
@@ -66,6 +68,7 @@ def tools_for_node(twin: Any, snapshot_id: str, node_id: str | None) -> dict | N
         "snapshot_id": sanitize(snapshot_id),
         "source": "vSphere GuestInfo" if evidence.get("source") == "vSphere GuestInfo" else None,
         "raw_version": text("raw_version"),
+        "mapping": tools_release_mapping(text("raw_version")),
         "running_status": text("running_status"),
         "guest_id": text("guest_id"),
         "collection_completed_at": _scan_finish(row[2]),

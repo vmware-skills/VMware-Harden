@@ -1,0 +1,134 @@
+{
+  "reviewed_at": "2026-12-16",
+  "scope": "selected official raw-code mappings; package availability and advisory rows are separate from observed guest facts",
+  "release_source": "https://packages.vmware.com/tools/versions",
+  "releases": {
+    "12389": {
+      "release_version": "12.3.5",
+      "tools_build": "22544099",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64",
+            "x86"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/12.3.5/windows/"
+        }
+      ]
+    },
+    "12453": {
+      "release_version": "12.5.5",
+      "tools_build": "25704436",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/12.5.5/windows/"
+        }
+      ]
+    },
+    "12454": {
+      "release_version": "12.5.6",
+      "tools_build": "25941300",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/12.5.6/windows/"
+        }
+      ]
+    },
+    "13349": {
+      "release_version": "13.1.5",
+      "tools_build": "25544008",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/13.1.5/windows/"
+        }
+      ]
+    },
+    "13354": {
+      "release_version": "13.1.10",
+      "tools_build": "25901045",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": [
+        {
+          "os": "Windows",
+          "architecture_labels": [
+            "arm",
+            "x64"
+          ],
+          "source": "https://packages.vmware.com/tools/releases/13.1.10/windows/"
+        }
+      ]
+    }
+  },
+  "advisories": [
+    {
+      "id": "VMSA-2026-0009.1",
+      "cve": "CVE-2026-123894",
+      "source": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39495",
+      "matrix_revision": "2026-11-20",
+      "portal_updated_at": "2026-12-02",
+      "branches": [
+        "13.x",
+        "12.3.x",
+        "12.4.x",
+        "12.5.x"
+      ],
+      "running_on": [
+        "Windows"
+      ],
+      "fixed_versions": {
+        "13.x": "13.1.5.0",
+        "12.3.x/12.4.x/12.5.x": "12.5.5"
+      },
+      "architecture": "not specified in matrix",
+      "notes": [
+        "Windows 32-bit fix is 12.4.10 included with 12.5.5; its raw code is not mapped here."
+      ]
+    },
+    {
+      "id": "VMSA-2026-0011",
+      "cve": "CVE-2026-123918",
+      "source": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626",
+      "matrix_revision": "2026-11-24",
+      "portal_updated_at": "2026-12-02",
+      "branches": [
+        "13.x",
+        "12.x",
+        "11.x"
+      ],
+      "running_on": [
+        "Windows",
+        "Linux"
+      ],
+      "fixed_versions": {
+        "13.x": "13.1.10.0",
+        "12.x/11.x": "12.5.6.0"
+      },
+      "architecture": "not specified in matrix",
+      "notes": [
+        "Windows 32-bit fix is 12.4.11 included with 12.5.6; its raw code is not mapped here.",
+        "Linux fixes are supplied by distribution vendors and can have different package versions."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+"""Source-bound catalog joins never become observed guest facts or CVE verdicts."""
+
+import pytest
+
+from vmware_harden.tools_mapping import tools_release_mapping
+
+
+@pytest.mark.parametrize(
+    "raw,release,build",
+    [
+        ("12389", "12.3.5", "22544099"),
+        ("12453", "12.5.5", "25704436"),
+        ("12454", "12.5.6", "25941300"),
+        ("13349", "13.1.5", "25544008"),
+        ("13354", "13.1.10", "25901045"),
+    ],
+)
+def test_each_supported_raw_mapping_has_separate_release_platform_and_cve_sources(
+    raw, release, build
+):
+    got = tools_release_mapping(raw)
+    assert got["status"] == "catalog_match"
+    assert got["release"]["release_version"] == release
+    assert got["release"]["tools_build"] == build
+    assert got["release"]["source"] == "https://packages.vmware.com/tools/versions"
+    platform = got["release"]["package_platforms"][0]
+    assert platform["os"] == "Windows" and "x64" in platform["architecture_labels"]
+    assert platform["source"].endswith(f"/{release}/windows/")
+    assert {row["cve"] for row in got["advisory_rows"]} == {"CVE-2026-123894", "CVE-2026-123918"}
+    assert all(
+        row["source"].startswith("https://support.broadcom.com/") and row["matrix_revision"]
+        for row in got["advisory_rows"]
+    )
+    assert got["applicability"] == "unknown"
+    assert "observed_platform_and_architecture_unavailable" in got["gaps"]
+
+
+@pytest.mark.parametrize(
+    "raw", [None, 12389, True, "0", "N/A", "12.5.5", "12426", " 12389", "99999"]
+)
+def test_unknown_or_release_like_values_are_not_arithmetic_mappings(raw):
+    got = tools_release_mapping(raw)
+    assert got["status"] == "unmapped"
+    assert got["release"] is None and got["advisory_rows"] == []
+    assert got["applicability"] == "unknown"
+
+
+def test_architecture_notes_and_distribution_versions_are_not_lost():
+    rows = tools_release_mapping("12454")["advisory_rows"]
+    assert any("12.4.10" in note for row in rows for note in row["notes"])
+    assert any("12.4.11" in note for row in rows for note in row["notes"])
+    assert any("distribution vendors" in note for row in rows for note in row["notes"])
+    assert all(row["architecture"] == "not specified in matrix" for row in rows)
+
+
+def test_mutating_a_projection_cannot_change_the_catalog():
+    first = tools_release_mapping("13354")
+    first["release"]["release_version"] = "tampered"
+    first["advisory_rows"][0]["notes"].clear()
+    assert tools_release_mapping("13354")["release"]["release_version"] == "13.1.10"
+    assert tools_release_mapping("13354")["advisory_rows"][0]["notes"]
+
+
+def test_platform_branch_restrictions_are_preserved():
+    older = tools_release_mapping("12389")
+    newer = tools_release_mapping("13354")
+    assert "x86" in older["release"]["package_platforms"][0]["architecture_labels"]
+    assert "x86" not in newer["release"]["package_platforms"][0]["architecture_labels"]
+    windows, mixed = newer["advisory_rows"]
+    assert windows["running_on"] == ["Windows"]
+    assert mixed["running_on"] == ["Windows", "Linux"]
+    assert windows["fixed_versions"]["13.x"] == "13.1.5.0"
+    assert mixed["fixed_versions"]["13.x"] == "13.1.10.0"
+    assert newer["applicability"] == "unknown"

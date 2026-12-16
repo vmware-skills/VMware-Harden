@@ -122,7 +122,7 @@ Every reported VM violation row — JSON and text reports, the CSV
 collector reads them in the same batched property pass that already gathers the
 other VM security attributes, so adding them costs no extra per-VM request.
 
-The projection deliberately stops at observation:
+The projection keeps observed facts separate from the source-bound local catalog:
 
 | Field | Meaning |
 | --- | --- |
@@ -131,8 +131,9 @@ The projection deliberately stops at observation:
 | `raw_version` | The version string vSphere reported, with control/format characters stripped; `null` when absent or only whitespace. Sentinels such as `N/A` stay visible as what was reported. |
 | `running_status`, `guest_id` | Raw status and guest identifier; `null` when absent. |
 | `collection_completed_at` | When the scan finished — a scan time, not a guest observation time. |
-| `release_version`, `platform`, `architecture` | Always `null` — no verified mapping from a Tools build to a release, OS or architecture ships with this version. |
+| `release_version`, `platform`, `architecture` | Always `null` for observed guest facts. A separate `mapping` provides selected catalog correspondences. |
 | `source_observed_at`, `source_health` | Guest observation time is unavailable and source health is `unknown`. |
+| `mapping` | Unreleased local raw-code lookup, package-platform sources and branch-specific advisory rows; applicability stays unknown. [Sources and gaps](../../../docs/tools-mapping.md). |
 | `current_verdict` | Always `unknown`: this is not a CVE verdict. |
 | `unknown_reasons` | Why the record is incomplete — disconnected VM, Tools not running, sentinel values (`0`, `N/A`, `unknown`), blank values, unverified mapping, missing observation time, or a second pass that did not run. |
 

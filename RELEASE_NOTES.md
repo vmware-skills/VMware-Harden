@@ -1,3 +1,15 @@
+## Unreleased
+
+Add a source-bound local Tools mapping to reported VM component evidence: five
+exact raw codes, Windows package-directory labels and two branch-specific CVE
+matrices. Observed platform/architecture and the current verdict stay unknown;
+32-bit subreleases and Linux distribution fixes keep their source notes.
+[Sources and remaining evidence](docs/tools-mapping.md).
+
+中文：VM 组件证据新增有来源的本地 Tools 映射，含五个精确 raw code、Windows 包目录
+架构标签及两项 CVE 分支矩阵。观测平台/架构及当前结论仍为 unknown；保留 32 位子版本
+和 Linux 发行商修复备注。[来源与缺口](docs/tools-mapping-CN.md)。
+
 ## v1.22.0 (2026-12-13)
 
 Reported VM violation rows now carry `component_evidence`: the raw snapshot-local
