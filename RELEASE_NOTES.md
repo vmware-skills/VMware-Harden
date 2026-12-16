@@ -1,15 +1,15 @@
 ## Unreleased
 
-- Add official Tools raw code 13350 → 13.1.6/build 25833820 with Windows arm/x64 package sources.
-- 补入官方 Tools raw code 13350 → 13.1.6/build 25833820 与 Windows arm/x64 包来源。
+- Add official Tools raw code 13350 and five observed estate codes with source-bound release/build and verified Windows directory labels; 13.0.10 package availability remains unverified.
+- 补入官方 Tools raw code 13350 和五个现有环境代码的发行/build及已核 Windows 目录标签；13.0.10 包可用性未核实。
 
-Add a source-bound local Tools mapping to reported VM component evidence: six
+Add a source-bound local Tools mapping to reported VM component evidence: eleven
 exact raw codes, Windows package-directory labels and two branch-specific CVE
 matrices. Observed platform/architecture and the current verdict stay unknown;
 32-bit subreleases and Linux distribution fixes keep their source notes.
 [Sources and remaining evidence](docs/tools-mapping.md).
 
-中文：VM 组件证据新增有来源的本地 Tools 映射，含六个精确 raw code、Windows 包目录
+中文：VM 组件证据新增有来源的本地 Tools 映射，含十一个精确 raw code、Windows 包目录
 架构标签及两项 CVE 分支矩阵。观测平台/架构及当前结论仍为 unknown；保留 32 位子版本
 和 Linux 发行商修复备注。[来源与缺口](docs/tools-mapping-CN.md)。
 
