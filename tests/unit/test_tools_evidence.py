@@ -321,3 +321,18 @@ def test_report_preserves_unobserved_source(tmp_path):
         got = tools_for_node(twin, snap, "synthetic-target:u")
         assert got["source"] is None
         assert got["current_verdict"] == "unknown"
+
+
+def test_report_attaches_catalog_without_promoting_raw_guest_facts(tmp_path):
+    db, snap = seed(tmp_path)
+    twin = Twin(db)
+    try:
+        got = tools_for_node(twin, snap, 'synthetic-target:u')
+        assert got['mapping']['release']['release_version'] == '12.3.5'
+        assert got['mapping']['applicability'] == 'unknown'
+        assert got['release_version'] is None and got['architecture'] is None
+        assert got['platform'] is None and got['current_verdict'] == 'unknown'
+        twin.conn.execute("UPDATE node_state SET state_json='{}'")
+        assert tools_for_node(twin, snap, 'synthetic-target:u')['mapping']['status'] == 'unmapped'
+    finally:
+        twin.close()

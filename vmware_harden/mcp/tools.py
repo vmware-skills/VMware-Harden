@@ -73,8 +73,8 @@ def list_violations(
     envelope: {violations: [...], total, limit, offset, has_more} where `total`
     is the full matching count so nothing is silently hidden — page with `offset`.
     VM rows also carry `component_evidence`: raw snapshot-local GuestInfo Tools
-    values and their gaps. It is evidence only — no release mapping and no CVE
-    verdict (`current_verdict` is always `unknown`).
+    values and their gaps, plus selected source-bound catalog mappings. Observed
+    platform/architecture and the current CVE verdict remain unknown.
     """
     from typing import get_args
 

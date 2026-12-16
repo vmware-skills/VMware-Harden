@@ -118,7 +118,7 @@ MCP `list_violations` 各 depth——都带 `component_evidence`：快照局部�
 `guest.toolsVersion`、`guest.toolsRunningStatus`、`guest.guestId`。采集器在原本就读取其他
 VM 安全属性的同一批属性请求中取得它们，因此不增加每 VM 的请求数。
 
-该投影止于观测：
+该投影将观测事实与本地来源目录分开：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -127,8 +127,9 @@ VM 安全属性的同一批属性请求中取得它们，因此不增加每 VM �
 | `raw_version` | vSphere 报告的原始版本字符串，已剥离控制/格式字符；缺失或只有空白时为 `null`。`N/A` 等哨兵值按原样保留。 |
 | `running_status`、`guest_id` | 原始状态与 guest 标识；缺失时为 `null`。 |
 | `collection_completed_at` | 扫描完成时间——是扫描时间，不是 guest 观测时间。 |
-| `release_version`、`platform`、`architecture` | 恒为 `null`——本版本不附带经核实的 Tools build 到发行版本/OS/架构的映射。 |
+| `release_version`、`platform`、`architecture` | 观测事实恒为 `null`；独立的 `mapping` 提供已选目录对应项。 |
 | `source_observed_at`、`source_health` | guest 观测时间不可得，源健康为 `unknown`。 |
+| `mapping` | 未发布的本地 raw-code 查询、包平台来源与分支公告行，适用性仍为 unknown。[来源与缺口](../../../docs/tools-mapping-CN.md)。 |
 | `current_verdict` | 恒为 `unknown`：这不是 CVE 结论。 |
 | `unknown_reasons` | 记录为何不完整——VM 断连、Tools 未运行、哨兵值（`0`、`N/A`、`unknown`）、空值、映射未核实、缺观测时间，或第二次采集未运行。 |
 
