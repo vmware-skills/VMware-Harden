@@ -1,18 +1,24 @@
 ## Unreleased
 
+- Complete the reviewed official raw-code table snapshot (114 unique codes); absent build/package evidence stays unknown.
+- 补齐本次官方raw表114个唯一码；缺失build/包证据继续未知。
+
+- Add source-bound Ubuntu/Debian/RHEL package-status snapshots for CVE-2026-123918; guest applicability stays unknown.
+- 补入CVE-2026-123918的Ubuntu/Debian/RHEL包状态来源快照；guest适用性继续unknown。
+
 - Structure Windows32-bit Tools subrelease and Linux distribution exceptions with advisory sources; unmapped raw/build remain null.
 - Tools公告新增结构化Windows32位子版本及Linux发行商例外，未核raw/build保持null。
 
 - Add official Tools raw code 13350 and five observed estate codes with source-bound release/build and verified Windows directory labels; 13.0.10 package availability remains unverified.
 - 补入官方 Tools raw code 13350 和五个现有环境代码的发行/build及已核 Windows 目录标签；13.0.10 包可用性未核实。
 
-Add a source-bound local Tools mapping to reported VM component evidence: eleven
+Add a source-bound local Tools mapping to reported VM component evidence: 114
 exact raw codes, Windows package-directory labels and two branch-specific CVE
 matrices. Observed platform/architecture and the current verdict stay unknown;
 32-bit subreleases and Linux distribution fixes keep their source notes.
 [Sources and remaining evidence](docs/tools-mapping.md).
 
-中文：VM 组件证据新增有来源的本地 Tools 映射，含十一个精确 raw code、Windows 包目录
+中文：VM 组件证据新增有来源的本地 Tools 映射，含114个精确 raw code、Windows 包目录
 架构标签及两项 CVE 分支矩阵。观测平台/架构及当前结论仍为 unknown；保留 32 位子版本
 和 Linux 发行商修复备注。[来源与缺口](docs/tools-mapping-CN.md)。
 

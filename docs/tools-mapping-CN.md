@@ -50,3 +50,9 @@ code 尚未在此子集核实。查询附带符合版本分支的公告行、OS 
 ## 结构化平台例外
 
 公告行新增platform_exceptions：Windows32位修复子版本12.4.10（随12.5.5）或12.4.11（随12.5.6），分别绑定公告URL。官方raw代码表没有对应行，raw_code/tools_build保持null。Linux open-vm-tools例外记录版本来源distribution_vendor，fixed_version为null。精确raw12426/12427和发行字符串继续unmapped；实际安装平台和适用性仍unknown。
+
+## Linux发行商快照
+
+CVE-2026-123918公告附选定distribution_rows，核查日2026-12-17。Ubuntu26.10/26.04/24.04/22.04仍Needs evaluation；Debian bookworm/trixie列vulnerable包，forky/sid列fixed2:13.1.10-1；Red Hat Enterprise Linux7..10列Fix deferred。各行保留厂商URL和可空fixed_version。快照与上游Tools修复及guest实测包身份分别记录，applicability/current_verdict继续unknown；其它发行版/后续更新需另核来源。
+
+目录现包含本次官方版本表快照中114个唯一raw code，上表突出显示部分近期行。51个旧行缺厂商Tools build，保持null；未核包架构保持空列表。来源仍无12.4.10/11子版本，对应推算12426/12427继续unmapped。JSON记录源SHA256与唯一行数。

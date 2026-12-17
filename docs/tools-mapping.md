@@ -60,3 +60,9 @@ in the wider task.
 ## Structured platform exceptions
 
 Advisory rows now expose `platform_exceptions`: Windows32-bit fixed subrelease12.4.10 (included in12.5.5) or12.4.11 (included in12.5.6), with the advisory URL. Their raw_code and tools_build remain null: the reviewed official raw-code table has no matching row. The Linux open-vm-tools exception records distribution_vendor as the version provider, with fixed_version null. Exact raw12426/12427 and release-like strings stay unmapped. These are advisory branch facts; installed platform/applicability remains unknown.
+
+## Linux vendor snapshots
+
+CVE-2026-123918 advisory rows carry selected distribution_rows reviewed2026-12-17. Ubuntu26.10/26.04/24.04/22.04 remain Needs evaluation; Debian bookworm/trixie list vulnerable packages, forky/sid list fixed2:13.1.10-1; Red Hat Enterprise Linux7..10 list Fix deferred. Each row retains its vendor URL and nullable fixed_version. These snapshots are separate from upstream Tools fixes and observed guest package evidence; applicability/current_verdict stay unknown. Other releases/distributions and later updates need fresh vendor evidence.
+
+The catalog now includes all114 distinct raw codes from the reviewed official version-table snapshot. The table above highlights selected recent rows.51 older rows lack a published Tools build, kept null; unreviewed package architectures stay an empty list. Subrelease12.4.10/11 remains absent from that source, so inferred12426/12427 stay unmapped. The source SHA256 and distinct row count are stored in the JSON.
