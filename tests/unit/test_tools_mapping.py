@@ -108,3 +108,44 @@ def test_platform_exceptions_keep_subrelease_raw_and_build_unknown():
     assert linux["fixed_version"] is None and linux["version_provider"] == "distribution_vendor"
     for value in ["12426", "12427", "12.4.10", "12.4.11"]:
         assert tools_release_mapping(value)["status"] == "unmapped"
+
+
+def test_distribution_snapshots_are_separate_from_upstream_and_guest_verdict():
+    result = tools_release_mapping("13354")
+    row = next(r for r in result["advisory_rows"] if r["cve"] == "CVE-2026-123918")
+    statuses = row["distribution_rows"]
+    ubuntu = [r for r in statuses if r["distribution"] == "Ubuntu"]
+    assert ubuntu and all(
+        r["status"] == "Needs evaluation" and r["fixed_version"] is None for r in ubuntu
+    )
+    debian = {r["release"]: r for r in statuses if r["distribution"] == "Debian"}
+    assert (
+        debian["bookworm"]["status"] == "vulnerable" and debian["bookworm"]["fixed_version"] is None
+    )
+    assert debian["sid"]["fixed_version"] == "2:13.1.10-1"
+    assert all(r["package_kind"] == "source" for r in debian.values())
+    rhel = [r for r in statuses if r["distribution"] == "Red Hat Enterprise Linux"]
+    assert {r["release"] for r in rhel} == {"7", "8", "9", "10"}
+    assert all(r["status"] == "Fix deferred" and r["fixed_version"] is None for r in rhel)
+    assert all(
+        r["source"].startswith("https://") and r["reviewed_at"] == "2026-12-17" for r in statuses
+    )
+    assert result["applicability"] == "unknown"
+
+
+@pytest.mark.parametrize(
+    "raw,version,build",
+    [
+        ("12425", "12.4.9", "24964244"),
+        ("13344", "13.1.0", "25218885"),
+        ("11365", "11.3.5", "18557794"),
+        ("10249", "10.0.9", None),
+    ],
+)
+def test_remaining_published_raw_rows_keep_unknown_builds_and_platforms(raw, version, build):
+    mapping = tools_release_mapping(raw)
+    assert mapping["status"] == "catalog_match"
+    assert mapping["release"]["release_version"] == version
+    assert mapping["release"]["tools_build"] == build
+    assert mapping["release"]["package_platforms"] == []
+    assert mapping["applicability"] == "unknown"

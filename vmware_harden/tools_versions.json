@@ -1,8 +1,536 @@
 {
   "reviewed_at": "2026-12-17",
-  "scope": "selected official raw-code mappings; package availability and advisory rows are separate from observed guest facts",
+  "scope": "official raw-code table snapshot; package availability, advisory rows and vendor release states are separate from observed guest facts",
   "release_source": "https://packages.vmware.com/tools/versions",
   "releases": {
+    "7302": {
+      "release_version": "7.4.6",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "7303": {
+      "release_version": "7.4.7",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "7304": {
+      "release_version": "7.4.8",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8192": {
+      "release_version": "8.0.0",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8194": {
+      "release_version": "8.0.2",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8195": {
+      "release_version": "8.0.3",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8196": {
+      "release_version": "8.0.4",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8197": {
+      "release_version": "8.0.5",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8198": {
+      "release_version": "8.0.6",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8199": {
+      "release_version": "8.0.7",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8290": {
+      "release_version": "8.3.2",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8295": {
+      "release_version": "8.3.7",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8300": {
+      "release_version": "8.3.12",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8305": {
+      "release_version": "8.3.17",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8306": {
+      "release_version": "8.3.18",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8307": {
+      "release_version": "8.3.19",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8384": {
+      "release_version": "8.6.0",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8389": {
+      "release_version": "8.6.5",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8394": {
+      "release_version": "8.6.10",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8395": {
+      "release_version": "8.6.11",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8396": {
+      "release_version": "8.6.12",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8397": {
+      "release_version": "8.6.13",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8398": {
+      "release_version": "8.6.14",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8399": {
+      "release_version": "8.6.15",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8400": {
+      "release_version": "8.6.16",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "8401": {
+      "release_version": "8.6.17",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9216": {
+      "release_version": "9.0.0",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9217": {
+      "release_version": "9.0.1",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9221": {
+      "release_version": "9.0.5",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9226": {
+      "release_version": "9.0.10",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9227": {
+      "release_version": "9.0.11",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9228": {
+      "release_version": "9.0.12",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9229": {
+      "release_version": "9.0.13",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9231": {
+      "release_version": "9.0.15",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9232": {
+      "release_version": "9.0.16",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9233": {
+      "release_version": "9.0.17",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9344": {
+      "release_version": "9.4.0",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9349": {
+      "release_version": "9.4.5",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9350": {
+      "release_version": "9.4.6",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9354": {
+      "release_version": "9.4.10",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9355": {
+      "release_version": "9.4.11",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9356": {
+      "release_version": "9.4.12",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9359": {
+      "release_version": "9.4.15",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9536": {
+      "release_version": "9.10.0",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9537": {
+      "release_version": "9.10.1",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "9541": {
+      "release_version": "9.10.5",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10240": {
+      "release_version": "10.0.0",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10245": {
+      "release_version": "10.0.5",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10246": {
+      "release_version": "10.0.6",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10248": {
+      "release_version": "10.0.8",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10249": {
+      "release_version": "10.0.9",
+      "tools_build": null,
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10252": {
+      "release_version": "10.0.12",
+      "tools_build": "4448496",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10272": {
+      "release_version": "10.1.0",
+      "tools_build": "4449150",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10277": {
+      "release_version": "10.1.5",
+      "tools_build": "5055683",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10279": {
+      "release_version": "10.1.7",
+      "tools_build": "5541682",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10282": {
+      "release_version": "10.1.10",
+      "tools_build": "6082533",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10287": {
+      "release_version": "10.1.15",
+      "tools_build": "6677369",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10304": {
+      "release_version": "10.2.0",
+      "tools_build": "7253323",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10305": {
+      "release_version": "10.2.1",
+      "tools_build": "8267844",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10309": {
+      "release_version": "10.2.5",
+      "tools_build": "8068406",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10338": {
+      "release_version": "10.3.2",
+      "tools_build": "9925305",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10341": {
+      "release_version": "10.3.5",
+      "tools_build": "10430147",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10346": {
+      "release_version": "10.3.10",
+      "tools_build": "12406962",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10356": {
+      "release_version": "10.3.20",
+      "tools_build": "14389227",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10357": {
+      "release_version": "10.3.21",
+      "tools_build": "14772444",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10358": {
+      "release_version": "10.3.22",
+      "tools_build": "15902021",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10359": {
+      "release_version": "10.3.23",
+      "tools_build": "17030940",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10360": {
+      "release_version": "10.3.24",
+      "tools_build": "18733423",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10361": {
+      "release_version": "10.3.25",
+      "tools_build": "20206839",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "10362": {
+      "release_version": "10.3.26",
+      "tools_build": "22085142",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11264": {
+      "release_version": "11.0.0",
+      "tools_build": "14549434",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11265": {
+      "release_version": "11.0.1",
+      "tools_build": "14773994",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11269": {
+      "release_version": "11.0.5",
+      "tools_build": "15389592",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11270": {
+      "release_version": "11.0.6",
+      "tools_build": "15940789",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11296": {
+      "release_version": "11.1.0",
+      "tools_build": "16036546",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11297": {
+      "release_version": "11.1.1",
+      "tools_build": "16303738",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11301": {
+      "release_version": "11.1.5",
+      "tools_build": "16724464",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11328": {
+      "release_version": "11.2.0",
+      "tools_build": "16938113",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11329": {
+      "release_version": "11.2.1",
+      "tools_build": "17243207",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11333": {
+      "release_version": "11.2.5",
+      "tools_build": "17337674",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11334": {
+      "release_version": "11.2.6",
+      "tools_build": "17901274",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11360": {
+      "release_version": "11.3.0",
+      "tools_build": "18090558",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "11365": {
+      "release_version": "11.3.5",
+      "tools_build": "18557794",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12288": {
+      "release_version": "12.0.0",
+      "tools_build": "19345655",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12293": {
+      "release_version": "12.0.5",
+      "tools_build": "19716617",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12294": {
+      "release_version": "12.0.6",
+      "tools_build": "20104755",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12320": {
+      "release_version": "12.1.0",
+      "tools_build": "20219665",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12325": {
+      "release_version": "12.1.5",
+      "tools_build": "20735119",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
     "12352": {
       "release_version": "12.2.0",
       "tools_build": "21223074",
@@ -17,6 +545,24 @@
           "source": "https://packages.vmware.com/tools/releases/12.2.0/windows/"
         }
       ]
+    },
+    "12357": {
+      "release_version": "12.2.5",
+      "tools_build": "21855600",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12358": {
+      "release_version": "12.2.6",
+      "tools_build": "22229486",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12384": {
+      "release_version": "12.3.0",
+      "tools_build": "22234872",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
     },
     "12389": {
       "release_version": "12.3.5",
@@ -50,6 +596,36 @@
         }
       ]
     },
+    "12421": {
+      "release_version": "12.4.5",
+      "tools_build": "23787635",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12422": {
+      "release_version": "12.4.6",
+      "tools_build": "24648518",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12423": {
+      "release_version": "12.4.7",
+      "tools_build": "24697291",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12424": {
+      "release_version": "12.4.8",
+      "tools_build": "24817777",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12425": {
+      "release_version": "12.4.9",
+      "tools_build": "24964244",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
     "12448": {
       "release_version": "12.5.0",
       "tools_build": "24276846",
@@ -64,6 +640,30 @@
           "source": "https://packages.vmware.com/tools/releases/12.5.0/windows/"
         }
       ]
+    },
+    "12449": {
+      "release_version": "12.5.1",
+      "tools_build": "24649672",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12450": {
+      "release_version": "12.5.2",
+      "tools_build": "24697584",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12451": {
+      "release_version": "12.5.3",
+      "tools_build": "24819442",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "12452": {
+      "release_version": "12.5.4",
+      "tools_build": "24964629",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
     },
     "12453": {
       "release_version": "12.5.5",
@@ -110,9 +710,27 @@
         }
       ]
     },
+    "13313": {
+      "release_version": "13.0.1",
+      "tools_build": "24843032",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "13317": {
+      "release_version": "13.0.5",
+      "tools_build": "24915695",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
     "13322": {
       "release_version": "13.0.10",
       "tools_build": "25056151",
+      "source": "https://packages.vmware.com/tools/versions",
+      "package_platforms": []
+    },
+    "13344": {
+      "release_version": "13.1.0",
+      "tools_build": "25218885",
       "source": "https://packages.vmware.com/tools/versions",
       "package_platforms": []
     },
@@ -239,7 +857,132 @@
           "version_provider": "distribution_vendor",
           "source": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626"
         }
-      ]
+      ],
+      "distribution_rows": [
+        {
+          "distribution": "Ubuntu",
+          "release": "26.10",
+          "package": "open-vm-tools",
+          "status": "Needs evaluation",
+          "fixed_version": null,
+          "source": "https://ubuntu.com/security/CVE-2026-123918",
+          "reviewed_at": "2026-12-17"
+        },
+        {
+          "distribution": "Ubuntu",
+          "release": "26.04 LTS",
+          "package": "open-vm-tools",
+          "status": "Needs evaluation",
+          "fixed_version": null,
+          "source": "https://ubuntu.com/security/CVE-2026-123918",
+          "reviewed_at": "2026-12-17"
+        },
+        {
+          "distribution": "Ubuntu",
+          "release": "24.04 LTS",
+          "package": "open-vm-tools",
+          "status": "Needs evaluation",
+          "fixed_version": null,
+          "source": "https://ubuntu.com/security/CVE-2026-123918",
+          "reviewed_at": "2026-12-17"
+        },
+        {
+          "distribution": "Ubuntu",
+          "release": "22.04 LTS",
+          "package": "open-vm-tools",
+          "status": "Needs evaluation",
+          "fixed_version": null,
+          "source": "https://ubuntu.com/security/CVE-2026-123918",
+          "reviewed_at": "2026-12-17"
+        },
+        {
+          "distribution": "Debian",
+          "release": "bookworm",
+          "package": "open-vm-tools",
+          "listed_package_version": "2:12.2.0-1+deb12u4",
+          "status": "vulnerable",
+          "fixed_version": null,
+          "source": "https://security-tracker.debian.org/tracker/CVE-2026-123918",
+          "reviewed_at": "2026-12-17",
+          "package_kind": "source"
+        },
+        {
+          "distribution": "Debian",
+          "release": "trixie",
+          "package": "open-vm-tools",
+          "listed_package_version": "2:12.5.0-2+deb13u1",
+          "status": "vulnerable",
+          "fixed_version": null,
+          "source": "https://security-tracker.debian.org/tracker/CVE-2026-123918",
+          "reviewed_at": "2026-12-17",
+          "package_kind": "source"
+        },
+        {
+          "distribution": "Debian",
+          "release": "forky",
+          "package": "open-vm-tools",
+          "listed_package_version": "2:13.1.10-1",
+          "status": "fixed",
+          "fixed_version": "2:13.1.10-1",
+          "source": "https://security-tracker.debian.org/tracker/CVE-2026-123918",
+          "reviewed_at": "2026-12-17",
+          "package_kind": "source"
+        },
+        {
+          "distribution": "Debian",
+          "release": "sid",
+          "package": "open-vm-tools",
+          "listed_package_version": "2:13.1.10-1",
+          "status": "fixed",
+          "fixed_version": "2:13.1.10-1",
+          "source": "https://security-tracker.debian.org/tracker/CVE-2026-123918",
+          "reviewed_at": "2026-12-17",
+          "package_kind": "source"
+        },
+        {
+          "distribution": "Red Hat Enterprise Linux",
+          "release": "10",
+          "package": "open-vm-tools",
+          "status": "Fix deferred",
+          "fixed_version": null,
+          "cpe": "cpe:/o:redhat:enterprise_linux:10",
+          "source": "https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2026-123918.json",
+          "reviewed_at": "2026-12-17"
+        },
+        {
+          "distribution": "Red Hat Enterprise Linux",
+          "release": "7",
+          "package": "open-vm-tools",
+          "status": "Fix deferred",
+          "fixed_version": null,
+          "cpe": "cpe:/o:redhat:rhel_els:7",
+          "source": "https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2026-123918.json",
+          "reviewed_at": "2026-12-17"
+        },
+        {
+          "distribution": "Red Hat Enterprise Linux",
+          "release": "8",
+          "package": "open-vm-tools",
+          "status": "Fix deferred",
+          "fixed_version": null,
+          "cpe": "cpe:/o:redhat:enterprise_linux:8",
+          "source": "https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2026-123918.json",
+          "reviewed_at": "2026-12-17"
+        },
+        {
+          "distribution": "Red Hat Enterprise Linux",
+          "release": "9",
+          "package": "open-vm-tools",
+          "status": "Fix deferred",
+          "fixed_version": null,
+          "cpe": "cpe:/o:redhat:enterprise_linux:9",
+          "source": "https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2026-123918.json",
+          "reviewed_at": "2026-12-17"
+        }
+      ],
+      "distribution_rows_scope": "selected vendor release snapshots; no installed-package comparison or exhaustive distribution coverage"
     }
-  ]
+  ],
+  "release_source_sha256": "cdd644edbb4332264454e340030fd1797365049fb8aa6296c1f06b3cbe0d4b05",
+  "release_row_count": 114
 }
