@@ -75,13 +75,16 @@ def test_platform_branch_restrictions_are_preserved():
     assert newer["applicability"] == "unknown"
 
 
-@pytest.mark.parametrize("raw,version,build,architectures", [
-    ('12352', '12.2.0', '21223074', ['x64', 'x86']),
-    ('12416', '12.4.0', '23259341', ['arm', 'x64', 'x86']),
-    ('12448', '12.5.0', '24276846', ['arm', 'x64']),
-    ('13312', '13.0.0', '24696409', ['arm', 'x64']),
-    ('13322', '13.0.10', '25056151', []),
-])
+@pytest.mark.parametrize(
+    "raw,version,build,architectures",
+    [
+        ("12352", "12.2.0", "21223074", ["x64", "x86"]),
+        ("12416", "12.4.0", "23259341", ["arm", "x64", "x86"]),
+        ("12448", "12.5.0", "24276846", ["arm", "x64"]),
+        ("13312", "13.0.0", "24696409", ["arm", "x64"]),
+        ("13322", "13.0.10", "25056151", []),
+    ],
+)
 def test_observed_estate_codes_have_exact_catalog_rows(raw, version, build, architectures):
     got = tools_release_mapping(raw)
     assert got["status"] == "catalog_match"
@@ -90,3 +93,18 @@ def test_observed_estate_codes_have_exact_catalog_rows(raw, version, build, arch
     platforms = got["release"]["package_platforms"]
     assert (platforms[0]["architecture_labels"] if platforms else []) == architectures
     assert got["applicability"] == "unknown"
+
+
+def test_platform_exceptions_keep_subrelease_raw_and_build_unknown():
+    rows = tools_release_mapping("12454")["advisory_rows"]
+    for row, version, bundle in zip(rows, ["12.4.10", "12.4.11"], ["12.5.5", "12.5.6"]):
+        branch = row["platform_exceptions"][0]
+        assert branch["os"] == "Windows" and branch["architecture"] == "32-bit"
+        assert branch["fixed_version"] == version and branch["included_in_release"] == bundle
+        assert branch["raw_code"] is None and branch["tools_build"] is None
+        assert branch["source"] == row["source"]
+    linux = rows[1]["platform_exceptions"][1]
+    assert linux["os"] == "Linux" and linux["package_family"] == "open-vm-tools"
+    assert linux["fixed_version"] is None and linux["version_provider"] == "distribution_vendor"
+    for value in ["12426", "12427", "12.4.10", "12.4.11"]:
+        assert tools_release_mapping(value)["status"] == "unmapped"
