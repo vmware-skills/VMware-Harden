@@ -56,3 +56,7 @@ backports need distribution advisories. Other raw codes, CVEs and package
 platforms need their own reviewed sources. No new real cross-platform scan was
 run for this local projection. VKS chained-upgrade and vSAN S3 contracts remain
 in the wider task.
+
+## Structured platform exceptions
+
+Advisory rows now expose `platform_exceptions`: Windows32-bit fixed subrelease12.4.10 (included in12.5.5) or12.4.11 (included in12.5.6), with the advisory URL. Their raw_code and tools_build remain null: the reviewed official raw-code table has no matching row. The Linux open-vm-tools exception records distribution_vendor as the version provider, with fixed_version null. Exact raw12426/12427 and release-like strings stay unmapped. These are advisory branch facts; installed platform/applicability remains unknown.

@@ -46,3 +46,7 @@ code 尚未在此子集核实。查询附带符合版本分支的公告行、OS 
 既有原始 GuestInfo 缺实际 guest 包身份、架构、OS 和观测时间。发行商包版本及回移补丁
 需各自公告。其它 raw code、CVE 和包平台需补核来源。本次本地投影未做新的跨平台真机
 扫描。旧任务中的 VKS 链式升级和 vSAN S3 契约仍待完成。
+
+## 结构化平台例外
+
+公告行新增platform_exceptions：Windows32位修复子版本12.4.10（随12.5.5）或12.4.11（随12.5.6），分别绑定公告URL。官方raw代码表没有对应行，raw_code/tools_build保持null。Linux open-vm-tools例外记录版本来源distribution_vendor，fixed_version为null。精确raw12426/12427和发行字符串继续unmapped；实际安装平台和适用性仍unknown。

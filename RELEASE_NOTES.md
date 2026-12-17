@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Structure Windows32-bit Tools subrelease and Linux distribution exceptions with advisory sources; unmapped raw/build remain null.
+- Tools公告新增结构化Windows32位子版本及Linux发行商例外，未核raw/build保持null。
+
 - Add official Tools raw code 13350 and five observed estate codes with source-bound release/build and verified Windows directory labels; 13.0.10 package availability remains unverified.
 - 补入官方 Tools raw code 13350 和五个现有环境代码的发行/build及已核 Windows 目录标签；13.0.10 包可用性未核实。
 
