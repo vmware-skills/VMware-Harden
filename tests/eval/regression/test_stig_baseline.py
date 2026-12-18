@@ -3,7 +3,7 @@ counted, and — critically — cites only *verified* STIG controls and no phant
 compliance API (踩坑 #36 / 形态 #1 guards).
 
 This is content/definition work, not endpoint work: harden wraps no compliance
-API because VCF Operations 9.1 ACC/SPM exposes none. These tests pin that the
+API; the Salt RPC API is named only for routing. These tests pin that the
 shipped baseline maps every control to a verified ESXi advanced setting, that
 its content source is a verified one, and that nothing in the package reaches
 for a hallucinated compliance endpoint.
