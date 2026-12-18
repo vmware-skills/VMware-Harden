@@ -10,9 +10,9 @@
 #   on top of the CIS/SCG subset already shipped here.
 #
 # WHY IT IS NOT AN API WRAPPER (踩坑 #36 guard)
-#   VCF Operations 9.1 Automated Configuration Compliance (ACC) / Security
-#   Posture Management (SPM) has *no public compliance REST API* — it is UI +
-#   schedule driven with a paid Salt engine. There is nothing to wrap. The
+#   The VCF Operations REST API has no compliance endpoint. Security Posture
+#   Management (SPM) is UI + schedule driven on a Salt engine; VCF 9.1.1 added
+#   a Salt RPC API (/raas/rpc) behind it, which harden does not call. The
 #   verified, honest integration is *content sync*: aligning this rule catalog
 #   with the downloadable open-source STIG profiles. See
 #   tests/eval/spec/vcf91_compliance.py for the verified facts this file is

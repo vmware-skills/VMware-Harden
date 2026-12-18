@@ -1,8 +1,9 @@
 """vSphere 9 / VCF 9 STIG catalog helpers + InSpec/Cinc content-sync stub.
 
-harden's STIG integration is *content*, not an API: VCF Operations 9.1
-ACC/SPM exposes no public compliance REST endpoint (see
-tests/eval/spec/vcf91_compliance.py). This module reads the shipped STIG
+harden's STIG integration is *content*, not an API: the VCF Operations REST
+API has no compliance endpoint, and harden does not call the Salt RPC API that
+VCF 9.1.1 added behind SPM (see tests/eval/spec/vcf91_compliance.py). This
+module reads the shipped STIG
 baseline YAML and presents its controls as a flat catalog — each control paired
 with the ESXi *advanced setting* it governs — and documents (but defers) the
 mechanism for importing upstream MITRE InSpec / Cinc Auditor STIG profiles.
@@ -10,6 +11,14 @@ mechanism for importing upstream MITRE InSpec / Cinc Auditor STIG profiles.
 from __future__ import annotations
 
 from vmware_harden.baselines.loader import load_builtin
+
+#: The VMware Salt for VCF Components API (VCF 9.1.1+), named for routing only.
+SALT_RPC_API = {
+    "available_from": "VCF 9.1.1",
+    "endpoint_path": "/raas/rpc",
+    "scope": "VCF infrastructure components (vCenter, ESX, NSX, SDDC Manager)",
+    "called_by_harden": False,
+}
 
 #: Id of the built-in STIG baseline (filename stem under baselines/builtin/).
 STIG_BASELINE_ID = "vsphere-stig-v9-subset"
@@ -72,7 +81,8 @@ def describe_content_sync() -> dict:
     """Describe how harden aligns with upstream STIG content (no API dependency).
 
     Returns a small, self-contained explanation an agent can relay to a user:
-    why there is no compliance API to call, where the authoritative STIG content
+    why harden syncs content instead of calling a compliance API, where the
+    authoritative STIG content
     lives, the (currently manual / deferred-importer) sync mechanism, and the
     baseline's maturity status — so a scan self-declares that the STIG baseline
     is experimental and its results are not yet authoritative.
@@ -81,6 +91,7 @@ def describe_content_sync() -> dict:
     status = getattr(baseline, "status", None)
     return {
         "compliance_api_available": False,
+        "salt_rpc_api": dict(SALT_RPC_API),
         "baseline_id": STIG_BASELINE_ID,
         "baseline_status": status,
         "authoritative": status is None,
@@ -96,11 +107,12 @@ def describe_content_sync() -> dict:
         if status is not None
         else None,
         "why_no_api": (
-            "VCF Operations 9.1 Automated Configuration Compliance (ACC) / "
-            "Security Posture Management (SPM) is UI- and schedule-driven with a "
-            "paid Salt engine; it exposes no public compliance REST endpoint. "
-            "harden therefore syncs open-source STIG *content* instead of "
-            "wrapping a non-existent API."
+            "The VCF Operations REST API has no compliance endpoint. VCF 9.1 "
+            "Security Posture Management (SPM) is UI- and schedule-driven on a "
+            "Salt engine; VCF 9.1.1 added the VMware Salt for VCF Components API "
+            "(JSON-RPC at /raas/rpc on the VCF management services) behind it. "
+            "harden does not call that API: it syncs open-source STIG *content* "
+            "and evaluates it with its own scanner."
         ),
         "content_sources": list(STIG_CONTENT_SOURCES),
         "mechanism": (
@@ -115,8 +127,13 @@ def describe_content_sync() -> dict:
         ),
         "routing_note": (
             "For continuous, fleet-wide enforcement and automated remediation "
-            "use VCF Operations SPM/ACC (UI). harden is the API-scriptable, "
-            "DuckDB-persisted, cross-target point-in-time scanner."
+            "use VCF Operations Security Posture Management (SPM) for VCF "
+            "infrastructure (UI, or from VCF 9.1.1 the Salt RPC API) and VMware "
+            "Compliance and Configuration Management (CCM, Salt) for guest "
+            "workloads. VMware Salt was previously part of Advanced Cyber Compliance "
+            "(ACC) and is now offered as standalone CCM. harden is the "
+            "API-scriptable, DuckDB-persisted, "
+            "cross-target point-in-time scanner."
         ),
         "importer_status": "deferred",
     }

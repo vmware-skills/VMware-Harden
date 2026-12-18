@@ -471,7 +471,7 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         (e.g. 'Security.AccountLockFailures'). total is the exact catalog size, so
         truncated tells you definitively whether to raise offset. Read-only —
         parses local baseline YAML only, no database, network, or compliance API
-        (VCF Operations ACC/SPM has none). Use scan_target with baseline
+        (harden calls neither SPM nor its Salt RPC API). Use scan_target with baseline
         'vsphere-stig-v9-subset' to evaluate these controls against a target; use
         describe_stig_content_sync for how this catalog is kept in sync.
 
@@ -491,11 +491,13 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
     def _describe_stig_content_sync_impl() -> dict:
         """[READ] Explain harden's vSphere STIG integration and route continuous
         enforcement. Takes no parameters. Returns {compliance_api_available (always
-        false — VCF Operations ACC/SPM exposes no public compliance REST API),
-        why_no_api, content_sources (the open-source MITRE InSpec/Cinc STIG repos
+        false: the VCF Operations REST API has no compliance endpoint),
+        salt_rpc_api (the VCF 9.1.1+ Salt RPC API behind SPM, named for routing;
+        called_by_harden is always false), why_no_api, content_sources (the
+        open-source MITRE InSpec/Cinc STIG repos
         harden syncs against), mechanism (how upstream controls become harden
-        rules), routing_note (use VCF Operations SPM/ACC UI for fleet-wide
-        continuous enforcement; harden is the API-scriptable point-in-time
+        rules), routing_note (SPM for VCF infrastructure, CCM for guest
+        workloads, for fleet-wide continuous enforcement; harden is the API-scriptable point-in-time
         scanner), importer_status}. Read-only, local static content — no database,
         network, or API call. Call this before assuming a compliance endpoint
         exists; use list_stig_controls to see the actual controls."""

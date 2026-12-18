@@ -1,10 +1,17 @@
 """Verified spec — VCF 9.1 Security Posture / STIG integration (section C).
 
 Source of truth: the family's verified-endpoints spec, section C
-("ACC / Security Posture Management → vmware-harden: KEEP-OWN, no public
+("Security Posture Management → vmware-harden: KEEP-OWN, no public
 compliance API"). Verified 2026-08-06 against the Broadcom VCF Operations 9.1
 OpenAPI (343 paths, zero Compliance/Benchmark/Baseline/Posture/Scan classes) and
 the open-source DoD/DISA STIG automation content.
+
+Amended 2026-12-15: VCF 9.1.1 added the VMware Salt for VCF Components API
+(JSON-RPC at /raas/rpc) behind SPM. It is a Salt RaaS RPC surface, not a VCF
+Operations REST compliance endpoint, so COMPLIANCE_API_AVAILABLE stays False;
+harden names the RPC API for routing and does not call it. VMware Salt was
+previously part of Advanced Cyber Compliance (ACC) and is now offered as the
+standalone VMware Compliance and Configuration Management (CCM) service.
 
 The one-line reverification (rerun when a VCF dot-release drops):
     curl -sL <vcf-operations-openapi.json> | grep -oic complian   # expect 0
@@ -14,7 +21,7 @@ Why this file exists
 harden does content/definition work, not endpoint work — but the phantom risk is
 the same shape (踩坑 #36 / 形态 #1): a rule that references a *compliance control*
 nobody verified silently matches nothing, and a future contributor tempted to
-"just wrap ACC" would wire an endpoint that does not exist. This module pins:
+"just wrap SPM" would wire an endpoint that does not exist. This module pins:
 
 1. the *fact* that there is no compliance API to wrap (COMPLIANCE_API_AVAILABLE);
 2. the verified open-source STIG *content* sources harden syncs against;
@@ -26,11 +33,18 @@ nobody verified silently matches nothing, and a future contributor tempted to
 
 from __future__ import annotations
 
-#: Verdict from section C. There is NO public compliance REST API in VCF
-#: Operations 9.1 ACC/SPM — it is UI + schedule + paid Salt engine. harden must
-#: not grow an HTTP client against a compliance endpoint; it stays the
+#: Verdict from section C. There is NO compliance REST endpoint in the VCF
+#: Operations API — SPM is UI + schedule + Salt engine (plus, from 9.1.1, the
+#: Salt RPC API below). harden must not grow a client against either; it stays the
 #: API-scriptable, DuckDB-persisted, cross-target *scanner* of its own catalog.
 COMPLIANCE_API_AVAILABLE: bool = False
+
+#: VCF 9.1.1 added the VMware Salt for VCF Components API: JSON-RPC on the VCF
+#: management services, the backend SPM uses for its assessments. It is a Salt
+#: RaaS RPC surface, not a VCF Operations REST compliance endpoint. harden names
+#: it for routing only and does not call it.
+SALT_RPC_API_AVAILABLE_FROM: str = "VCF 9.1.1"
+SALT_RPC_API_PATH: str = "/raas/rpc"
 
 #: Broadcom / community open-source STIG content harden aligns its catalog with
 #: (content sync, NOT an API dependency). A baseline's ``source`` must be one of
@@ -67,7 +81,7 @@ VERIFIED_STIG_ADVANCED_SETTINGS: frozenset[str] = frozenset(
 )
 
 #: URL-path fragments that only appear if someone wired a hallucinated compliance
-#: API against ACC/SPM. The regression test asserts none occur anywhere in the
+#: API against SPM. The regression test asserts none occur anywhere in the
 #: shipped ``vmware_harden`` package. Kept endpoint-shaped (leading slash / path
 #: segments) so ordinary domain words like "remediation" or "posture" in prose,
 #: model names, or the drift module do not false-positive.

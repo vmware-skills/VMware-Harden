@@ -1,12 +1,12 @@
 ---
 name: vmware-harden
 description: >
-  Use this skill whenever the user needs to perform VMware cyber compliance auditing (aligned with VCF 9 Advanced Cyber Compliance / ACC),
+  Use this skill whenever the user needs to perform VMware cyber compliance auditing (aligned with VCF Security Posture Management / SPM),
   baseline checking, or drift detection on vSphere/ESXi/NSX environments.
   Directly handles: CIS / vSphere SCG / 等保 2.0 三级 / PCI-DSS / BSI IT-Grundschutz / EU NIS2 scans;
   known-vulnerability (VMSA) matching of ESXi/vCenter builds; custom YAML baselines; LLM-driven remediation suggestions; web dashboard.
   Always use this skill for "scan compliance", "check baseline", "audit etcd",
-  "check 等保", "drift detection", "compliance report", "cyber compliance scan", "ACC posture", "STIG check", "check VMSA", "known vulnerabilities" when the context is
+  "check 等保", "drift detection", "compliance report", "cyber compliance scan", "SPM posture", "ACC posture", "STIG check", "check VMSA", "known vulnerabilities" when the context is
   explicitly VMware/vSphere/ESXi.
   Do NOT use for general vSphere monitoring (use vmware-monitor or vmware-aiops),
   network changes (use vmware-nsx), or executing remediations directly
@@ -74,7 +74,7 @@ Use vmware-harden when the user needs to:
 - The task is VM lifecycle, snapshots, or guest operations → use **vmware-aiops**
 - The user wants to actually **execute** a remediation (set advanced setting, change DFW rule, etc.) → use **vmware-pilot** (multi-step approval-gated workflow)
 - The task is purely NSX networking/segments → use **vmware-nsx**
-- The user wants **continuous, fleet-wide compliance enforcement + automated remediation** across the estate → use **VCF Operations SPM/ACC (UI)**. VCF Operations 9.1 Automated Configuration Compliance / Security Posture Management is UI- and schedule-driven (paid Salt engine) and exposes **no public compliance API**. harden is the complementary, **API-scriptable, DuckDB-persisted, cross-target point-in-time scanner** for CI and agent workflows; it does not replace SPM/ACC. See [references/stig-content-sync.md](./references/stig-content-sync.md).
+- The user wants **continuous, fleet-wide compliance enforcement + automated remediation** across the estate → use **VCF Operations Security Posture Management (SPM)** for VCF infrastructure (UI; from VCF 9.1.1 also the VMware Salt for VCF Components API, JSON-RPC at `/raas/rpc`, which harden does not call) or **VMware Compliance and Configuration Management (CCM, Salt)** for guest workloads. VMware Salt was previously part of Advanced Cyber Compliance (ACC) and is now offered as the standalone CCM service. harden is the complementary, **API-scriptable, DuckDB-persisted, cross-target point-in-time scanner** for CI and agent workflows; it does not replace SPM or CCM. See [references/stig-content-sync.md](./references/stig-content-sync.md).
 
 ## Related Skills — Skill Routing
 
@@ -82,7 +82,7 @@ Use vmware-harden when the user needs to:
 |-------------|-------------------|
 | "Scan ESXi for CIS compliance" | **vmware-harden** ← this skill |
 | "Scan against the vSphere 9 STIG" | **vmware-harden** (`--baseline vsphere-stig-v9-subset`) |
-| "Continuous fleet-wide enforcement + auto-remediation" | **VCF Operations SPM/ACC (UI)** — no public API; harden is the scriptable point-in-time scanner |
+| "Continuous fleet-wide enforcement + auto-remediation" | **VCF Operations SPM** (infrastructure) or **CCM** (guest workloads); harden is the scriptable point-in-time scanner |
 | "Check 等保 2.0 三级" | **vmware-harden** |
 | "What changed since last week?" (drift) | **vmware-harden** |
 | "Fix this violation now" | **vmware-pilot** (approval-gated execution) |
@@ -147,7 +147,7 @@ Use vmware-harden when the user needs to:
 | Baseline | `list_baselines` | All built-in + imported baselines (id, framework, version) |
 | Baseline | `get_baseline_rules` | Rules for a given baseline_id (severity, references) |
 | STIG | `list_stig_controls` | vSphere 9 STIG-aligned controls (id, severity, ESXi advanced setting) |
-| STIG | `describe_stig_content_sync` | How harden syncs STIG content + routing to SPM/ACC (no compliance API) |
+| STIG | `describe_stig_content_sync` | How harden syncs STIG content + routing to SPM / CCM (harden calls neither) |
 | Violation | `list_violations` | Current violations, filterable by severity |
 | Violation | `get_remediation` | Remediation suggestion for a violation_id (LLM or mock) |
 | Drift | `list_drift_events` | Recent drift events from snapshot diff |

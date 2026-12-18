@@ -1,19 +1,19 @@
 """`vmware-harden stig` — inspect the vSphere 9 STIG-aligned catalog (read-only).
 
-Content, not an API: VCF Operations 9.1 ACC/SPM exposes no public compliance
-REST endpoint, so these subcommands read local baseline YAML only. Run an actual
+Content, not an API: harden calls no compliance endpoint (neither VCF Operations
+SPM nor its Salt RPC API), so these subcommands read local baseline YAML only. Run an actual
 scan with `vmware-harden scan --baseline vsphere-stig-v9-subset --target <vc>`.
 """
 import json
 
 import typer
+from vmware_policy import cli_local
 
 from vmware_harden.baselines.stig import (
     STIG_BASELINE_ID,
     describe_content_sync,
     stig_catalog,
 )
-from vmware_policy import cli_local
 
 app = typer.Typer()
 
@@ -34,5 +34,5 @@ def controls_cmd() -> None:
 @app.command("sync-info")
 @cli_local("prints how STIG content is synchronised; contacts nothing")
 def sync_info_cmd() -> None:
-    """Show how harden syncs with upstream STIG content + routing to SPM/ACC."""
+    """Show how harden syncs with upstream STIG content + routing to SPM / CCM."""
     typer.echo(json.dumps(describe_content_sync(), indent=2, ensure_ascii=False))

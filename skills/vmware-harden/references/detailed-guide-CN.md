@@ -216,6 +216,8 @@ MCP 客户端配置模板见 `examples/mcp-configs/*.json`。8 个 MCP 工具全
 
 `baseline list` 返回 10 个 ID：上表 7 组含规则的 YAML 基线（共 **99 条规则**）、两个 v9 别名（自身不含规则，解析为其 v8 父基线的规则），以及由公告目录生成、不读文件的 `vmsa-advisories`。
 
+STIG 基线是**内容同步**，不是 API 封装：VCF Operations REST API 没有合规端点；VCF 9.1.1 在安全态势管理（SPM）背后新增了 Salt RPC API（`/raas/rpc`），harden 不调用它，`describe_stig_content_sync` 只在 `salt_rpc_api` 中注明（`called_by_harden` 恒为 `false`）。需要持续执行与自动修复时：VCF 基础设施用 **VCF Operations SPM**，Guest 工作负载用 **VMware Compliance and Configuration Management（CCM，Salt）**。VMware Salt 原属于 Advanced Cyber Compliance（ACC），现作为独立 CCM 服务提供。
+
 #### 已知漏洞（VMSA）
 
 `vmsa-advisories` 用每台 ESXi 主机和 vCenter 本身的版本与 build 号，对照随包发布的**离线 VMware 安全公告目录**

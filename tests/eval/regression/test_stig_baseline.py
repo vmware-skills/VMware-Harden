@@ -101,9 +101,34 @@ def test_content_sync_is_honest_about_no_api():
     info = describe_content_sync()
     assert info["compliance_api_available"] is False
     assert spec.COMPLIANCE_API_AVAILABLE is False
-    # Routes continuous enforcement to SPM/ACC, keeps harden as the scanner.
-    assert "SPM" in info["routing_note"] or "ACC" in info["routing_note"]
+    # Routes continuous enforcement to SPM / CCM, keeps harden as the scanner.
+    assert "SPM" in info["routing_note"]
     assert info["content_sources"]
+
+
+def test_content_sync_names_the_salt_rpc_api_harden_does_not_call():
+    """VCF 9.1.1 added a Salt RPC API behind SPM; harden names it but never calls it."""
+    info = describe_content_sync()
+    api = info["salt_rpc_api"]
+    assert api["available_from"] == spec.SALT_RPC_API_AVAILABLE_FROM
+    assert api["endpoint_path"] == spec.SALT_RPC_API_PATH
+    assert api["called_by_harden"] is False
+    assert spec.SALT_RPC_API_PATH in info["why_no_api"]
+    # Routing uses the current SPM / CCM services, not the earlier ACC bundle.
+    assert "SPM/ACC" not in info["routing_note"]
+    assert "previously part of Advanced Cyber Compliance" in info["routing_note"]
+    assert "Compliance and Configuration Management" in info["routing_note"]
+
+
+def test_harden_package_never_calls_the_salt_rpc_api():
+    """Naming the endpoint is allowed only as a constant in baselines/stig.py."""
+    pkg_root = Path(__file__).resolve().parents[3] / "vmware_harden"
+    callers = [
+        path.relative_to(pkg_root).as_posix()
+        for path in pkg_root.rglob("*.py")
+        if spec.SALT_RPC_API_PATH in path.read_text(encoding="utf-8")
+    ]
+    assert callers == ["baselines/stig.py"], callers
 
 
 def test_every_stig_sql_key_is_collector_producible():
@@ -177,10 +202,10 @@ def test_list_stig_controls_truncated_is_offset_aware():
 
 
 def test_no_phantom_compliance_api_in_package():
-    """No source file may reference a hallucinated ACC/SPM compliance endpoint.
+    """No source file may reference a hallucinated SPM compliance endpoint.
 
     Guards the 踩坑 #36 shape at the package level: a future contributor tempted
-    to "just wrap ACC" would introduce one of these path fragments. Scans .py
+    to "just wrap SPM" would introduce one of these path fragments. Scans .py
     sources under the shipped package.
     """
     pkg_root = Path(__file__).resolve().parents[3] / "vmware_harden"

@@ -1,5 +1,7 @@
 ## Unreleased
 
+
+
 - Complete the reviewed official raw-code table snapshot (114 unique codes); absent build/package evidence stays unknown.
 - 补齐本次官方raw表114个唯一码；缺失build/包证据继续未知。
 
@@ -21,6 +23,25 @@ matrices. Observed platform/architecture and the current verdict stay unknown;
 中文：VM 组件证据新增有来源的本地 Tools 映射，含114个精确 raw code、Windows 包目录
 架构标签及两项 CVE 分支矩阵。观测平台/架构及当前结论仍为 unknown；保留 32 位子版本
 和 Linux 发行商修复备注。[来源与缺口](docs/tools-mapping-CN.md)。
+
+### SPM / CCM routing correction (2026-12-15)
+
+Routing text no longer sends users to "SPM/ACC" or says SPM has no API at all. VMware Salt was previously part of Advanced Cyber
+Compliance (ACC) and is now offered through standalone CCM; continuous enforcement now routes to VCF
+Operations Security Posture Management (SPM) for VCF infrastructure and to VMware Compliance and
+Configuration Management (CCM, Salt) for guest workloads. `describe_stig_content_sync` adds a
+`salt_rpc_api` field naming the VCF 9.1.1+ Salt RPC API behind SPM (`/raas/rpc`) with
+`called_by_harden: false`; `compliance_api_available` stays `false` because the VCF Operations
+REST API still has no compliance endpoint. No new network call; a regression test pins that the
+endpoint appears only as that constant. The API itself was not exercised against a real appliance.
+
+中文：路由文案不再指向“SPM/ACC”，也不再说 SPM 完全没有 API。Advanced Cyber Compliance（ACC）
+原包含 VMware Salt，现通过独立 CCM 服务提供；持续执行改为：VCF 基础设施用 VCF Operations 安全态势管理（SPM），Guest
+工作负载用 VMware Compliance and Configuration Management（CCM，Salt）。`describe_stig_content_sync`
+新增 `salt_rpc_api`，注明 VCF 9.1.1 起 SPM 背后的 Salt RPC API（`/raas/rpc`），`called_by_harden`
+恒为 `false`；VCF Operations REST API 仍无合规端点，故 `compliance_api_available` 保持 `false`。
+没有新增网络调用；回归测试保证该端点只作为常量出现。未在真实设备上调用该 API。
+
 
 ## v1.22.0 (2026-12-13)
 
@@ -45,6 +66,7 @@ VM 请求；投影本身不访问远端。原始 Tools 值不映射为发行版�
 `unknown_reasons`。第二次采集缺失不会丢掉已收集的违规行；投影读快照状态而非可变清单，
 旧快照将该项报告为未采集。只描述被报告节点，不是完整 Tools 清单。真实采集与平台映射仍
 NOT_TESTED。
+
 
 ## v1.21.0 (2026-12-13)
 
