@@ -2,6 +2,9 @@
 
 
 
+- Record one observed Ubuntu 24.04.4 amd64 sample in the [Tools mapping](docs/tools-mapping.md): distribution package `2:12.5.0-1~ubuntu0.24.04.2`, guest `12.5.0.51152` build `24276846`, raw `12448`, UTC observation windows, and normalized DMI/vCenter UUID pairing with public Ubuntu sources and private acceptance entry. Other platforms, versions and package-file checks remain untested.
+- 在[Tools 映射](docs/tools-mapping-CN.md)实测范围补入一个 Ubuntu 24.04.4 amd64 样本：发行商包 `2:12.5.0-1~ubuntu0.24.04.2`、guest `12.5.0.51152` build `24276846`、raw `12448`、UTC 观测时段和 DMI/vCenter UUID 归一化配对，附公开发行商来源及私有验收入口。其它平台、版本和包文件检查仍未测。
+
 - Complete the reviewed official raw-code table snapshot (114 unique codes); absent build/package evidence stays unknown.
 - 补齐本次官方raw表114个唯一码；缺失build/包证据继续未知。
 

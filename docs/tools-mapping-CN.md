@@ -43,9 +43,10 @@ code 尚未在此子集核实。查询附带符合版本分支的公告行、OS 
 
 ## 尚缺证据
 
-既有原始 GuestInfo 缺实际 guest 包身份、架构、OS 和观测时间。发行商包版本及回移补丁
-需各自公告。其它 raw code、CVE 和包平台需补核来源。本次本地投影未做新的跨平台真机
-扫描。旧任务中的 VKS 链式升级和 vSAN S3 契约仍待完成。
+既有原始 GuestInfo 缺实际 guest 包身份、架构、OS 和观测时间；下方单个 Ubuntu 样本是
+单独的直接观测，不是新的跨平台扫描，也不能作为其它系统的证据。发行商包版本及回移补丁
+需各自公告。其它 raw code、CVE 和包平台需补核来源。旧任务中的 VKS 链式升级和 vSAN S3
+契约仍待完成。
 
 ## 结构化平台例外
 
@@ -56,3 +57,15 @@ code 尚未在此子集核实。查询附带符合版本分支的公告行、OS 
 CVE-2026-123918公告附选定distribution_rows，核查日2026-12-17。Ubuntu26.10/26.04/24.04/22.04仍Needs evaluation；Debian bookworm/trixie列vulnerable包，forky/sid列fixed2:13.1.10-1；Red Hat Enterprise Linux7..10列Fix deferred。各行保留厂商URL和可空fixed_version。快照与上游Tools修复及guest实测包身份分别记录，applicability/current_verdict继续unknown；其它发行版/后续更新需另核来源。
 
 目录现包含本次官方版本表快照中114个唯一raw code，上表突出显示部分近期行。51个旧行缺厂商Tools build，保持null；未核包架构保持空列表。来源仍无12.4.10/11子版本，对应推算12426/12427继续unmapped。JSON记录源SHA256与唯一行数。
+
+## 实测范围（单个 Ubuntu 样本）
+
+一个真实样本将已安装 Linux 发行商包、raw code `12448` 和经过归一化的 guest/vCenter UUID 配对。它仅为一台 Ubuntu 24.04.4 LTS（noble）、Linux 6.8.0-155-generic、x86_64 VM；这些观测不推广到其他 Linux 发行版、架构或包版本、Windows 实装、包文件完整性或其他回补分支，这些均未测。
+
+2026-12-19 08:00:30.711110Z 至 08:00:30.788976Z，vCenter 报告 `toolsVersion` `12448`、`toolsVersionStatus2` `guestToolsUnmanaged`、`toolsRunningStatus` `guestToolsRunning`、`toolsInstallType` `guestToolsTypeOpenVMTools` 和 `guestId` `ubuntu64Guest`。2026-12-19 08:01:01.935873Z 至 08:01:02.041307Z，guest 命令报告 Ubuntu 24.04.4 LTS（noble）（`/etc/os-release`）、`Linux 6.8.0-155-generic x86_64`（`uname -srm`）、`dpkg-query` `open-vm-tools` `2:12.5.0-1~ubuntu0.24.04.2` amd64 `install ok installed`（`open-vm-tools-desktop` 未安装），以及 `vmware-toolbox-cmd -v` / `vmtoolsd -v` `12.5.0.51152`（build `24276846`）。以上为各端观测到的 UTC 时钟时段；未测量 guest/client 时钟偏差。
+
+目录行与 guest 平台有各自来源。`12448` 目录行记录 upstream 发行版 `12.5.0`、Tools build `24276846`，以及来自[官方版本表](https://packages.vmware.com/tools/versions)和 [12.5.0 Windows 包目录](https://packages.vmware.com/tools/releases/12.5.0/windows/)的 `Windows` 包目录标签 `arm`、`x64`。这些架构标签是发布方下载目录标签，不是已安装 guest 平台，也不描述本例的 Linux amd64 发行商包。上面的 guest OS、架构和包身份来自 guest 命令；vCenter 提供 raw code 和 guest 元数据。raw code 无法表达 Ubuntu 的 epoch、revision 或回补补丁，因此保留完整 dpkg 版本。
+
+[Ubuntu noble-changes 接受记录](https://lists.ubuntu.com/archives/noble-changes/2025-September/050733.html)确认精确发行商包 `2:12.5.0-1~ubuntu0.24.04.2` 位于带 Ubuntu 补丁的 12.5.0 回补分支；[Ubuntu USN-7785-1](https://ubuntu.com/security/notices/USN-7785-1)同列该 Ubuntu 24.04 包。这里只核包身份，不扩为整体 CVE 结论。`apt-cache policy` 显示上述已安装版本和缓存候选 `2:13.0.10-0ubuntu0.24.04.2`；本轮未运行 `apt update` 或升级，因此候选既不是已安装版本，也不是实时仓库最新状态证明。
+
+直接 DMI UUID 配对方面，普通用户读取（`cat /sys/class/dmi/id/product_uuid`）退出 1。经用户明确授权后，`sudo -S -p '' -- cat /sys/class/dmi/id/product_uuid` 与 SSH 均退出 0（guest 2026-12-19 11:22:39.594139Z 至 11:22:39.644762Z；vCenter `config.uuid` 2026-12-19 11:23:00.884627Z 至 11:23:00.966910Z）。原始 UUID 字面字符串不相等。将 `time_low`（4 字节）、`time_mid`（2 字节）和 `time_hi_and_version`（2 字节）分别做字节序反转、末 8 字节不变（`uuid.UUID(bytes=guest_uuid.bytes_le)`）后，与 vCenter UUID 的 128 位完全一致；Ubuntu noble [dmidecode 手册](https://manpages.ubuntu.com/manpages/noble/man8/dmidecode.8.html)说明 SMBIOS 2.6+ 前三个字段采用小端。vCenter UUID 自包观测时起未变。该 VM 的 vCenter BIOS 与 instance UUID 分别匹配既有获准 Open-test 证据；SSH 使用 VM 实际报告地址，通过 `HostKeyAlias` 保留既有主机密钥校验并启用 `StrictHostKeyChecking=yes`。聚合记录保存假名化 UUID `[uuid:4fb78b2e3f26]`（guest DMI）与 `[uuid:6e59cbbd35d1]`（vCenter，亦为归一化后的 guest 值）；未脱敏原始 UUID 仍在私有证据库，本文不复制。私有验收入口：TA-3019 #9/#13。
