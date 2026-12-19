@@ -60,7 +60,7 @@ CVE-2026-123918公告附选定distribution_rows，核查日2026-12-17。Ubuntu26
 
 ## 实测范围（单个 Ubuntu 样本）
 
-一个真实样本将已安装 Linux 发行商包、raw code `12448` 和经过归一化的 guest/vCenter UUID 配对。它仅为一台 Ubuntu 24.04.4 LTS（noble）、Linux 6.8.0-155-generic、x86_64 VM；这些观测不推广到其他 Linux 发行版、架构或包版本、Windows 实装、包文件完整性或其他回补分支，这些均未测。
+一个真实样本将已安装 Linux 发行商包、raw code `12448` 和经过归一化的 guest/vCenter UUID 配对。它仅为一台 Ubuntu 24.04.4 LTS（noble）、Linux 6.8.0-155-generic、x86_64 VM；这些观测不推广到其他 Linux 发行版、架构或包版本、Windows 实装或其他回补分支，这些均未测。后续本地包记录检查见下文。
 
 2026-12-19 08:00:30.711110Z 至 08:00:30.788976Z，vCenter 报告 `toolsVersion` `12448`、`toolsVersionStatus2` `guestToolsUnmanaged`、`toolsRunningStatus` `guestToolsRunning`、`toolsInstallType` `guestToolsTypeOpenVMTools` 和 `guestId` `ubuntu64Guest`。2026-12-19 08:01:01.935873Z 至 08:01:02.041307Z，guest 命令报告 Ubuntu 24.04.4 LTS（noble）（`/etc/os-release`）、`Linux 6.8.0-155-generic x86_64`（`uname -srm`）、`dpkg-query` `open-vm-tools` `2:12.5.0-1~ubuntu0.24.04.2` amd64 `install ok installed`（`open-vm-tools-desktop` 未安装），以及 `vmware-toolbox-cmd -v` / `vmtoolsd -v` `12.5.0.51152`（build `24276846`）。以上为各端观测到的 UTC 时钟时段；未测量 guest/client 时钟偏差。
 
@@ -69,3 +69,5 @@ CVE-2026-123918公告附选定distribution_rows，核查日2026-12-17。Ubuntu26
 [Ubuntu noble-changes 接受记录](https://lists.ubuntu.com/archives/noble-changes/2025-September/050733.html)确认精确发行商包 `2:12.5.0-1~ubuntu0.24.04.2` 位于带 Ubuntu 补丁的 12.5.0 回补分支；[Ubuntu USN-7785-1](https://ubuntu.com/security/notices/USN-7785-1)同列该 Ubuntu 24.04 包。这里只核包身份，不扩为整体 CVE 结论。`apt-cache policy` 显示上述已安装版本和缓存候选 `2:13.0.10-0ubuntu0.24.04.2`；本轮未运行 `apt update` 或升级，因此候选既不是已安装版本，也不是实时仓库最新状态证明。
 
 直接 DMI UUID 配对方面，普通用户读取（`cat /sys/class/dmi/id/product_uuid`）退出 1。经用户明确授权后，`sudo -S -p '' -- cat /sys/class/dmi/id/product_uuid` 与 SSH 均退出 0（guest 2026-12-19 11:22:39.594139Z 至 11:22:39.644762Z；vCenter `config.uuid` 2026-12-19 11:23:00.884627Z 至 11:23:00.966910Z）。原始 UUID 字面字符串不相等。将 `time_low`（4 字节）、`time_mid`（2 字节）和 `time_hi_and_version`（2 字节）分别做字节序反转、末 8 字节不变（`uuid.UUID(bytes=guest_uuid.bytes_le)`）后，与 vCenter UUID 的 128 位完全一致；Ubuntu noble [dmidecode 手册](https://manpages.ubuntu.com/manpages/noble/man8/dmidecode.8.html)说明 SMBIOS 2.6+ 前三个字段采用小端。vCenter UUID 自包观测时起未变。该 VM 的 vCenter BIOS 与 instance UUID 分别匹配既有获准 Open-test 证据；SSH 使用 VM 实际报告地址，通过 `HostKeyAlias` 保留既有主机密钥校验并启用 `StrictHostKeyChecking=yes`。聚合记录保存假名化 UUID `[uuid:4fb78b2e3f26]`（guest DMI）与 `[uuid:6e59cbbd35d1]`（vCenter，亦为归一化后的 guest 值）；未脱敏原始 UUID 仍在私有证据库，本文不复制。私有验收入口：TA-3019 #9/#13。
+
+2026-12-19 对同一已安装包执行后续只读检查。13:35:55Z，`dpkg -V open-vm-tools` 退出 0，但报告八条缺失路径：六个 man 文件及 `man3`、`man9` 两个目录。独立对照本地 dpkg `md5sums` 的 89 条记录，83 个文件一致、6 个文件缺失，现存文件内容哈希不一致为 0。13:37:22Z，21 个记录中的 conffiles 全部一致。13:51:45Z 的只读配置检查发现，八条路径均匹配当前 `path-exclude=/usr/share/man/*` 规则，后续没有 man 路径重新包含规则。当前策略与文档路径缺失相容；安装时配置及解包/删除历史未取得，历史直接原因仍未知。包文件完整存在性尚未建立。检查基准为本地 dpkg 记录，未验证发行商签名链、原始 deb 真实性、全部文件元数据或整机完整性。私有验收入口：TA-3122 #11、TA-3131 #6。
