@@ -107,3 +107,7 @@ Testing: [local tests and validation boundaries](TESTING.md).
 ## Snapshot care report
 
 [Usage and coverage semantics](skills/vmware-harden/references/care-report.md).
+
+## Typed security-event observations
+
+[Typed security-event observations](skills/vmware-harden/references/security-events.md).

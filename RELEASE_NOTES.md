@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Add local typed security-event observations and Debug-compatible event/evidence carriers; preserve identity, window and history gaps.
+- 新增本地结构化安全事件观察及Debug事件/证据载体，保留身份、窗口及历史覆盖缺口。
+
 - Store new snapshot times as explicit naive UTC; retain unknown time basis for legacy and mixed rows.
 - 新快照时间显式写入UTC naive，旧行及混合行保留时间基准未知。
 

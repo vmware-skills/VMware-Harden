@@ -108,3 +108,46 @@ def care(
         if twin is not None:
             twin.close()
     typer.echo(json.dumps(result, ensure_ascii=True))
+
+
+@app.command("security-events")
+@cli_local("reads local Monitor or Log Insight event JSON and produces typed observations")
+def security_events(
+    path: str = typer.Argument(..., help="Returned source event JSON file."),
+    source: str = typer.Option(..., help="monitor or log-insight."),
+    target: str = typer.Option(..., help="Reported query target."),
+    start: str = typer.Option(..., help="Inclusive UTC-aware window start."),
+    end: str = typer.Option(..., help="Inclusive UTC-aware window end."),
+    administrator_role_id: list[int] = typer.Option(
+        [], help="Caller-reported administrator role ID; repeat as needed."
+    ),
+    field_map: str | None = typer.Option(
+        None, help="Explicit Log Insight parser field mapping JSON."
+    ),
+) -> None:
+    """Observe SSH, lockdown, administrator permission and failed-login records."""
+    import json
+    from pathlib import Path
+
+    from vmware_harden.event_observations import observe_security_events
+
+    try:
+        payload = json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
+        mapping = (
+            json.loads(Path(field_map).expanduser().read_text(encoding="utf-8"))
+            if field_map
+            else None
+        )
+        result = observe_security_events(
+            payload,
+            source=source,
+            target=target,
+            start=start,
+            end=end,
+            administrator_role_ids=administrator_role_id,
+            field_map=mapping,
+        )
+    except (OSError, ValueError, TypeError, UnicodeError, RecursionError):
+        typer.echo("Invalid event JSON, source fields, target or UTC-aware window.", err=True)
+        raise typer.Exit(2) from None
+    typer.echo(json.dumps(result, ensure_ascii=True))

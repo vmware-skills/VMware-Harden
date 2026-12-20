@@ -1,0 +1,58 @@
+# Typed security-event observations
+
+Save the JSON result of Monitor `get_events` with an explicit window,
+`severity=info` and `include_routine=true`, then run:
+
+```sh
+vmware-harden report security-events monitor-events.json --source monitor \
+  --target lab --start 2026-12-20T11:00:00Z --end 2026-12-20T13:00:00Z \
+  --administrator-role-id=-1
+```
+
+Supply administrator-role IDs from your declared role context; the command has no
+administrator-role default. The result labels the target and role set caller_reported.
+`-1` above is an example supplied context, not a lookup of your current role catalog.
+
+Four observation categories use exact types and matching fields:
+
+| Category | Source event / condition |
+| --- | --- |
+| SSH enabled | `esx.audit.ssh.enabled` |
+| Lockdown disabled | `esx.audit.lockdownmode.disabled` |
+| Administrator authorization | `PermissionAddedEvent` with role ID in the supplied set; `PermissionUpdatedEvent` changes the role or expands propagation |
+| Failed login | `BadUsernameSessionEvent` or `esx.audit.ssh.session.failed` |
+
+`vim.event.` prefixes on native class names are understood. A role name alone is
+insufficient. Reversing a setting, reducing permission scope, an ordinary successful
+logon, or merely mentioning these words in message text yields no matching observation.
+Single failed logons remain failed-logon facts; intent and current security posture
+are unknown. Event time must carry a UTC offset; endpoints are inclusive. Missing
+clock/role context, source IDs and object references have explicit gaps.
+
+Known identical IDs are deduplicated within this source/target. Conflicting records
+with the same ID are left unresolved. Records without native IDs retain row references;
+`distinct_matching_events` is null when matching records have no ID. Input SHA256 and
+row offsets locate the original payload. History coverage remains unknown, including
+when an upstream complete flag is true. Preserve incomplete/truncated source results.
+
+For Log Insight `search_logs`, use `--source log-insight --field-map mapping.json`.
+The explicit mapping names actual returned `fields`, for example canonical
+`event_type`, `event_id`, `entity_id`, `role_id`, `previous_role_id`, `principal`,
+`username`, `peer_ip` and propagation fields. Mapping values are literal field names.
+Optional `event_time` selects an explicitly reported time field; otherwise the source
+`timestamp_ms` is decoded as milliseconds. Static fields may not contain event types
+or roles; unavailable fields stay gaps. Unstructured message text is not matched.
+
+The returned `debug_evidence_args` names this Harden CLI as the derived evidence
+source. Submit it with the report as `payload` to Debug `submit_case_evidence`, then
+call `record_case_timeline`. The `events` carrier retains source event times and
+unknown severity/conclusions. The template omits fetched_at, so Debug records its
+submission-time fallback and public fetch time stays unknown. Keep the original
+source result for re-fetching and review through the input hash/row references.
+
+Sources: [EventEx](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.EventEx.html),
+[PermissionAddedEvent](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.PermissionAddedEvent.html),
+[failed logon event](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.BadUsernameSessionEvent.html),
+[VMware8.0.3 audit event reference](https://github.com/vmware/vcf-security-and-compliance-guidelines/blob/c9bb52cc8caccb96520a036fb6d7af7cf8398d20/features-capabilities/logging/8.0/vmware-vcenter-80-audit-events.md).
+These are selected observation types; other event schemas and absent historical types
+need their own evidence. Live reads are separate from synthetic positive/negative fixtures.
