@@ -250,3 +250,8 @@ def test_monitor_structured_target_matches_reported_name():
     payload["target"]["name"] = "other"
     with pytest.raises(ValueError, match="target"):
         observe_security_events(payload, source="monitor", target="lab", start=START, end=END)
+
+
+def test_authorization_preserves_user_versus_group_identity():
+    out = report([row("PermissionAddedEvent", role_id=-1, principal="user", group=False)])
+    assert out["observations"][0]["matched_fields"]["group"] is False

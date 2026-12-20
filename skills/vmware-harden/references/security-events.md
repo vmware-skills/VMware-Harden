@@ -37,7 +37,7 @@ when an upstream complete flag is true. Preserve incomplete/truncated source res
 
 For Log Insight `search_logs`, use `--source log-insight --field-map mapping.json`.
 The explicit mapping names actual returned `fields`, for example canonical
-`event_type`, `event_id`, `entity_id`, `role_id`, `previous_role_id`, `principal`,
+`event_type`, `event_id`, `entity_id`, `role_id`, `previous_role_id`, `principal`, `group`,
 `username`, `peer_ip` and propagation fields. Mapping values are literal field names.
 Optional `event_time` selects an explicitly reported time field; otherwise the source
 `timestamp_ms` is decoded as milliseconds. Static fields may not contain event types
