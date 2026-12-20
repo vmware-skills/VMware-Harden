@@ -105,3 +105,7 @@ vmware-harden scan --baseline vsphere-stig-v9-subset --target <vcenter>
 - [Salt for VCF API introduction](https://developer.broadcom.com/xapis/vmware-salt-for-vcf-components-api/latest/introduction.html): VCF9.1.1 management services, enablement and `/raas/rpc`.
 - [CCM announcement](https://blogs.vmware.com/cloud-foundation/2026/11/04/announcing-vmware-compliance-and-configuration-management-for-continuous-enforcement-across-workloads/): VMware Salt previously belonged to ACC and is now offered as standalone CCM.
 - [VCF9.1.2 infrastructure operations](https://blogs.vmware.com/cloud-foundation/2026/11/24/new-fleet-and-infrastructure-operations-capabilities-in-vmware-cloud-foundation-9-1-2/): workload CCM requires its separate Advanced Service license.
+
+## Salt 9.1.2 source and coverage
+
+See the [fixed source/field/collector matrix](salt-9.1.2-controls.md) for the25 release-tagged controls and the component evidence to return.
