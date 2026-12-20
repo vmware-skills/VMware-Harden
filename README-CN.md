@@ -111,3 +111,7 @@ Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`li
 ## 结构化安全事件观察
 
 [结构化安全事件观察](skills/vmware-harden/references/security-events-CN.md).
+
+## 产品/组件响应矩阵
+
+[产品/组件响应矩阵](skills/vmware-harden/references/component-matrices-CN.md).

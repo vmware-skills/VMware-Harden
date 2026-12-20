@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-Product = Literal["esxi", "vcenter"]
+Product = Literal["esxi", "vcenter", "nsx", "avi", "tools", "operations", "horizon", "vks"]
 
 #: VMware's own advisory severity scale, as printed on each VMSA.
 VendorSeverity = Literal["critical", "important", "moderate", "low"]

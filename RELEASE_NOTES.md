@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Assess explicit NSX/Avi/Tools/Operations/Horizon/VKS component evidence against selected official response rows, retaining platform and coverage gaps.
+- 对显式NSX/Avi/Tools/Operations/Horizon/VKS组件证据匹配选定官方响应行，保留平台及覆盖缺口。
+
 - Add local typed security-event observations and Debug-compatible event/evidence carriers; preserve identity, window and history gaps.
 - 新增本地结构化安全事件观察及Debug事件/证据载体，保留身份、窗口及历史覆盖缺口。
 
