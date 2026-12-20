@@ -26,7 +26,7 @@ BadUsernameSessionEvent或esx.audit.ssh.session.failed。原生类名可带vim.e
 
 Log Insight search_logs使用--source log-insight --field-map mapping.json，映射值
 为实际返回fields中的原始字段名。可映射event_type、event_id、entity_id、role_id、
-previous_role_id、principal、username、peer_ip及传播字段；event_time可指定明确的
+previous_role_id、principal、group、username、peer_ip及传播字段；event_time可指定明确的
 时间字段，否则使用源timestamp_ms毫秒值。静态字段缺少类型/角色时仍列缺口，不匹配
 非结构化正文关键词。
 
