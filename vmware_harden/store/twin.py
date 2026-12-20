@@ -76,16 +76,19 @@ class Twin:
         """Begin a new scan snapshot. Returns the snapshot id (UUID)."""
         snap_id = str(uuid.uuid4())
         self.conn.execute(
-            "INSERT INTO snapshots (id, target, scan_started_at) VALUES (?, ?, ?)",
-            [snap_id, target, datetime.now(timezone.utc)],
+            "INSERT INTO snapshots (id, target, scan_started_at, time_basis) "
+            "VALUES (?, ?, ?, 'utc_naive_start')",
+            [snap_id, target, datetime.now(timezone.utc).replace(tzinfo=None)],
         )
         return snap_id
 
     def finish_snapshot(self, snapshot_id: str, status: str = "completed") -> None:
         """Mark a snapshot finished with the given status."""
         self.conn.execute(
-            "UPDATE snapshots SET scan_finished_at = ?, status = ? WHERE id = ?",
-            [datetime.now(timezone.utc), status, snapshot_id],
+            "UPDATE snapshots SET scan_finished_at = ?, status = ?, "
+            "time_basis = CASE WHEN time_basis IN ('utc_naive_start', 'utc_naive') "
+            "THEN 'utc_naive' ELSE NULL END WHERE id = ?",
+            [datetime.now(timezone.utc).replace(tzinfo=None), status, snapshot_id],
         )
 
     def snapshot_row(self, snapshot_id: str) -> dict | None:

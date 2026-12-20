@@ -56,3 +56,55 @@ def hyperarmor_context(path: str = typer.Argument(..., help="Local Monitor summa
         typer.echo("Invalid HyperArmor context.", err=True)
         raise typer.Exit(1) from None
     typer.echo(json.dumps(result, default=str, ensure_ascii=True))
+
+
+@app.command("care")
+@cli_local("compares two explicit snapshots in the local compliance database")
+def care(
+    before: str = typer.Option(..., help="Earlier snapshot ID."),
+    after: str = typer.Option(..., help="Later snapshot ID."),
+    target: str = typer.Option(..., help="Exact target shared by both snapshots."),
+    asset_id: list[str] = typer.Option(
+        ..., help="Stable asset ID; repeat for the shared inventory."
+    ),
+    db: str = typer.Option("~/.vmware-harden/twin.duckdb", envvar="VMWARE_HARDEN_DB"),
+    max_age_hours: int = typer.Option(168, min=1, help="Evidence freshness threshold."),
+    evaluated_at: str | None = typer.Option(
+        None, help="UTC report evaluation time; defaults to now."
+    ),
+) -> None:
+    """Return JSON coverage and risk changes for one explicit asset inventory."""
+    import json
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    import duckdb
+
+    from vmware_harden.care_report import care_report
+    from vmware_harden.store.twin import Twin
+
+    twin = None
+    try:
+        path = Path(db).expanduser()
+        if not path.is_file():
+            raise ValueError("Database missing")
+        twin = Twin.open_readonly(path)
+        result = care_report(
+            twin,
+            before,
+            after,
+            target=target,
+            asset_ids=asset_id,
+            max_age_hours=max_age_hours,
+            evaluated_at=evaluated_at or datetime.now(timezone.utc),
+        )
+    except (OSError, ValueError, duckdb.Error):
+        typer.echo(
+            "Cannot compare snapshots: check target, IDs, inventory, schema and UTC time order.",
+            err=True,
+        )
+        raise typer.Exit(2) from None
+    finally:
+        if twin is not None:
+            twin.close()
+    typer.echo(json.dumps(result, ensure_ascii=True))

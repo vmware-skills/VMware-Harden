@@ -3,6 +3,7 @@
 Iterates baseline rules, executes each rule's check against the Twin,
 and persists violations.
 """
+import hashlib
 import json
 import uuid
 
@@ -10,6 +11,7 @@ from vmware_harden.advisories import catalog as advisory_catalog
 from vmware_harden.advisories.baseline import covered_node_types, judge_nodes
 from vmware_harden.advisories.baseline import evidence as advisory_evidence
 from vmware_harden.baselines.model import AdvisoryCheck, Baseline, QueryCheck
+from vmware_harden.checks._snapshot_queries import snapshot_queries
 from vmware_harden.checks.evaluability import classify
 from vmware_harden.checks.nodescope import (
     load_snapshot_nodes,
@@ -17,7 +19,6 @@ from vmware_harden.checks.nodescope import (
     scope_for_rule,
     unmeasured_node_ids,
 )
-from vmware_harden.checks._snapshot_queries import snapshot_queries
 from vmware_harden.store.twin import Twin
 
 
@@ -94,6 +95,7 @@ class CheckRunner:
         insert_rows: list[list] = []
         outcome_rows: list[list] = []
         gap_rows: list[list] = []
+        comparison = {}
         for rule in baseline.rules:
             if isinstance(rule.check, QueryCheck):
                 # Refuse before executing. A rule reading an uncollected key
@@ -175,6 +177,19 @@ class CheckRunner:
                         "evaluated", None, scope.in_scope, scope.undetermined,
                     ]
                 )
+                gap_ids = {node_id for node_id, _ in scope.gaps}
+                comparison[rule.id] = {
+                    "fact_kind": "baseline",
+                    "rule_fingerprint": hashlib.sha256(json.dumps(
+                        {"rule": rule.model_dump(mode="json"),
+                         "baseline_version": baseline.version},
+                        sort_keys=True,
+                    ).encode("utf-8")).hexdigest(),
+                    "judged_node_ids": sorted(
+                        node_id for node_id, _ in nodes_by_type.get(verdict.node_type, [])
+                        if node_id not in gap_ids
+                    ),
+                }
                 for node_id, missing in scope.gaps:
                     gap_rows.append(
                         [
@@ -183,7 +198,7 @@ class CheckRunner:
                         ]
                     )
             elif isinstance(rule.check, AdvisoryCheck):
-                self._run_advisory(
+                comparison[rule.id] = self._run_advisory(
                     snapshot_id, baseline, rule, nodes_by_type, uncollected or {},
                     violations, insert_rows, outcome_rows, gap_rows,
                 )
@@ -225,9 +240,9 @@ class CheckRunner:
                     self.twin.conn.executemany(
                         """INSERT INTO rule_outcome
                            (id, snapshot_id, baseline_id, rule_id, outcome,
-                            reason, nodes_in_scope, nodes_undetermined)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                        outcome_rows,
+                            reason, nodes_in_scope, nodes_undetermined, comparison_evidence)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        [row + [json.dumps(comparison.get(row[3]))] for row in outcome_rows],
                     )
                 if gap_rows:
                     self.twin.conn.executemany(
@@ -247,7 +262,7 @@ class CheckRunner:
     def _run_advisory(
         snapshot_id, baseline, rule, nodes_by_type, uncollected,
         violations, insert_rows, outcome_rows, gap_rows,
-    ) -> None:
+    ) -> dict | None:
         """Judge collected builds against one catalogued advisory.
 
         Same tables, same meanings as a query rule: affected → violation,
@@ -276,6 +291,16 @@ class CheckRunner:
                  "undetermined", reason, None, None]
             )
             return
+        comparison = {
+            "fact_kind": "exposure",
+            "rule_fingerprint": hashlib.sha256(json.dumps(
+                {"rule": rule.model_dump(mode="json"), "baseline_version": baseline.version,
+                 "catalog": catalog.model_dump(mode="json")}, sort_keys=True,
+            ).encode("utf-8")).hexdigest(),
+            "judged_node_ids": sorted(
+                nv.node_id for nv in verdicts if nv.verdict.status != "unknown"
+            ),
+        }
         unknown = 0
         for nv in verdicts:
             status = nv.verdict.status
@@ -317,8 +342,9 @@ class CheckRunner:
                  f"({uncollected[missing[0]]}); judged only what was collected",
                  len(verdicts), unknown]
             )
-            return
+            return comparison
         outcome_rows.append(
             [str(uuid.uuid4()), snapshot_id, baseline.id, rule.id,
              "evaluated", None, len(verdicts), unknown]
         )
+        return comparison

@@ -103,3 +103,7 @@ Producer command: `vmware-monitor hyperarmor-summary --target <console-alias>`. 
 The input is always `verification: "unverified_input"`. Agent rollout and enrollment counts are fleet context only: they never become asset facts, compliance verdicts or mitigation evidence, and all posture facts remain `unknown`. Invalid or internally inconsistent summaries are rejected instead of being rounded or defaulted. This adds no MCP tool; the server still exposes eight. Release order for the same batch: publish vmware-monitor 2.7.0 first, then this Harden change.
 
 Testing: [local tests and validation boundaries](TESTING.md).
+
+## Snapshot care report
+
+[Usage and coverage semantics](skills/vmware-harden/references/care-report.md).
