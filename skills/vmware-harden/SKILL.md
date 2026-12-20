@@ -103,6 +103,10 @@ Use vmware-harden when the user needs to:
 
    **Failure branch**: If you see `ConnectError: vmware-aiops target not found`, the aiops side is not configured. Run `vmware-aiops init` first; harden cannot scan without a working collector.
 
+For a weekly missed-scan report, use `vmware-harden report care` with two explicit snapshot IDs,
+an exact target and a shared stable asset list. Read [care report semantics](references/care-report.md)
+for unknown time bases, coverage gaps and conservative finding changes.
+
 ### 2. Custom baseline import + scan
 
 1. Author YAML under `~/.vmware-harden/baselines/my-corp.yaml` (see references for schema)

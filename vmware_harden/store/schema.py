@@ -162,6 +162,8 @@ DDL: list[str] = [
 #: across that whole range. Applied via an information_schema probe instead
 #: (see Twin.init_schema), which works on every version.
 ADDED_COLUMNS: list[tuple[str, str, str]] = [
+    ("rule_outcome", "comparison_evidence", "VARCHAR"),
+    ("snapshots", "time_basis", "VARCHAR"),
     # (table, column, type) — how many nodes the rule was scoped over ...
     ("rule_outcome", "nodes_in_scope", "INTEGER"),
     # ... and how many of those it could not judge for lack of data.

@@ -103,3 +103,7 @@ Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`li
 输入始终标记 `verification: "unverified_input"`。agent 安装与注册计数仅为机群上下文，永不升级为资产事实、合规结论或缓解证据，所有态势事实保持 `unknown`。非法或内部合计不一致的摘要会被拒绝，不做取整或默认值。本功能不新增 MCP 工具，server 仍为 8 个。同一批次的发布顺序：先发 vmware-monitor 2.7.0，再发本 Harden 改动。
 
 测试：[本地测试与验收边界](TESTING-CN.md)。
+
+## 快照漏扫关怀报告
+
+[用法与覆盖语义](skills/vmware-harden/references/care-report-CN.md)。

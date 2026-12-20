@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Store new snapshot times as explicit naive UTC; retain unknown time basis for legacy and mixed rows.
+- 新快照时间显式写入UTC naive，旧行及混合行保留时间基准未知。
+
+- Add a read-only explicit-snapshot care report with shared asset denominators, rule identity and conservative finding transitions.
+- 新增只读双快照关怀报告，同一资产分母、规则身份及保守的问题变化判断。
+
 
 
 - Record one observed Ubuntu 24.04.4 amd64 sample in the [Tools mapping](docs/tools-mapping.md): distribution package `2:12.5.0-1~ubuntu0.24.04.2`, guest `12.5.0.51152` build `24276846`, raw `12448`, UTC observation windows, and normalized DMI/vCenter UUID pairing with public Ubuntu sources and private acceptance entry. Other platforms and versions remain untested. Local package-record checks found 83 matching files, six missing man files and 21 matching conffiles; all eight missing paths match the current man-page exclusion rule, with historical cause and package-file completeness unresolved.
