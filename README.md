@@ -111,3 +111,7 @@ Testing: [local tests and validation boundaries](TESTING.md).
 ## Typed security-event observations
 
 [Typed security-event observations](skills/vmware-harden/references/security-events.md).
+
+## Component response matrices
+
+[Component response matrices](skills/vmware-harden/references/component-matrices.md).

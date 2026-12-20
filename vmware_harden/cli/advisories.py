@@ -185,3 +185,22 @@ def show_cmd() -> None:
             f"KEV flags: refreshed {cat.kev_refreshed_at.isoformat()} "
             f"(CISA KEV {cat.kev_catalog_version})"
         )
+
+
+@app.command("assess")
+@cli_local("reads local component inventory and selected official response-matrix rows")
+def assess_cmd(
+    path: str = typer.Argument(..., help="Explicit component inventory JSON file.")
+) -> None:
+    """Assess selected NSX/Avi/Tools/Operations/Horizon/VKS component versions."""
+    from pathlib import Path
+
+    from vmware_harden.advisories.response_matrix import assess_components
+
+    try:
+        payload = json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
+        result = assess_components(payload)
+    except (OSError, ValueError, TypeError, UnicodeError, RecursionError):
+        typer.echo("Invalid component inventory or local response matrix.", err=True)
+        raise typer.Exit(2) from None
+    typer.echo(json.dumps(result, ensure_ascii=True))

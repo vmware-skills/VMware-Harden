@@ -1,0 +1,460 @@
+- product: nsx
+  component: nsx
+  official_product: VMware NSX
+  advisory: VMSA-2025-0012
+  revision: VMSA-2025-0012.1
+  published: '2025-06-04'
+  updated: '2025-07-18'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25738
+  cves: &id001
+  - CVE-2025-22243
+  - CVE-2025-22244
+  - CVE-2025-22245
+  branches:
+  - 4.2.x
+  mode: numeric_floor
+  fixed: 4.2.2.1
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: nsx
+  component: nsx
+  official_product: VMware NSX
+  advisory: VMSA-2025-0012
+  revision: VMSA-2025-0012.1
+  published: '2025-06-04'
+  updated: '2025-07-18'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25738
+  cves: *id001
+  branches:
+  - 4.2.1.x
+  mode: numeric_floor
+  fixed: 4.2.1.4
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: nsx
+  component: nsx
+  official_product: VMware NSX
+  advisory: VMSA-2025-0012
+  revision: VMSA-2025-0012.1
+  published: '2025-06-04'
+  updated: '2025-07-18'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25738
+  cves: *id001
+  branches:
+  - 4.1.x
+  - 4.0.x
+  mode: numeric_floor
+  fixed: 4.1.2.6
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: nsx
+  component: nsx
+  official_product: NSX-T
+  advisory: VMSA-2025-0012
+  revision: VMSA-2025-0012.1
+  published: '2025-06-04'
+  updated: '2025-07-18'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25738
+  cves: *id001
+  branches:
+  - 3.2.x
+  mode: numeric_floor
+  fixed: 3.2.4.2
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: avi
+  component: avi-controller
+  official_product: VMware Avi Load Balancer
+  advisory: VMSA-2025-0002
+  revision: VMSA-2025-0002
+  published: '2025-01-28'
+  updated: '2025-01-28'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25346
+  cves:
+  - CVE-2025-22217
+  branches:
+  - 30.1.1
+  mode: exact_fix
+  fixed: 30.1.2-2p2
+  note: Fixed label applies to the Avi Controller; unlisted vendor patch labels are
+    unknown. Version 30.1.1 requires upgrade to 30.1.2 before the patch.
+  checked_on: '2026-12-20'
+  portal_updated: '2025-01-31'
+- product: avi
+  component: avi-controller
+  official_product: VMware Avi Load Balancer
+  advisory: VMSA-2025-0002
+  revision: VMSA-2025-0002
+  published: '2025-01-28'
+  updated: '2025-01-28'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25346
+  cves:
+  - CVE-2025-22217
+  branches:
+  - 30.1.2
+  mode: exact_fix
+  fixed: 30.1.2-2p2
+  note: Fixed label applies to the Avi Controller; unlisted vendor patch labels are
+    unknown. Version 30.1.1 requires upgrade to 30.1.2 before the patch.
+  checked_on: '2026-12-20'
+  portal_updated: '2025-01-31'
+- product: avi
+  component: avi-controller
+  official_product: VMware Avi Load Balancer
+  advisory: VMSA-2025-0002
+  revision: VMSA-2025-0002
+  published: '2025-01-28'
+  updated: '2025-01-28'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25346
+  cves:
+  - CVE-2025-22217
+  branches:
+  - 30.2.1
+  mode: exact_fix
+  fixed: 30.2.1-2p5
+  note: Fixed label applies to the Avi Controller; unlisted vendor patch labels are
+    unknown. Version 30.1.1 requires upgrade to 30.1.2 before the patch.
+  checked_on: '2026-12-20'
+  portal_updated: '2025-01-31'
+- product: avi
+  component: avi-controller
+  official_product: VMware Avi Load Balancer
+  advisory: VMSA-2025-0002
+  revision: VMSA-2025-0002
+  published: '2025-01-28'
+  updated: '2025-01-28'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25346
+  cves:
+  - CVE-2025-22217
+  branches:
+  - 30.2.2
+  mode: exact_fix
+  fixed: 30.2.2-2p2
+  note: Fixed label applies to the Avi Controller; unlisted vendor patch labels are
+    unknown. Version 30.1.1 requires upgrade to 30.1.2 before the patch.
+  checked_on: '2026-12-20'
+  portal_updated: '2025-01-31'
+- product: operations
+  component: operations
+  official_product: VMware Aria Operations
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41244
+  - CVE-2025-41245
+  branches:
+  - 8.x
+  mode: numeric_floor
+  fixed: 8.18.5
+  official_component: VMware Aria Operations
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: operations
+  component: operations
+  official_product: VMware Cloud Foundation VMware vSphere Foundation
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41244
+  branches:
+  - 9.x.x.x
+  mode: numeric_floor
+  fixed: 9.0.1.0
+  official_component: VMware Cloud Foundation Operations
+  checked_on: '2026-12-20'
+  portal_updated: null
+  version_scope: deployment_product
+  deployment_products:
+  - vcf
+  - vsphere-foundation
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41244
+  branches:
+  - 11.x.x
+  - 12.x.x
+  mode: numeric_floor
+  fixed: 12.5.4
+  os:
+  - windows
+  architectures:
+  - x64
+  note: 12.4.9 is the Windows 32-bit subpackage in the 12.5.4 carrier. Raw GuestInfo
+    codes and carrier tags are not installed component versions.
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41244
+  branches:
+  - 11.x.x
+  - 12.4.x
+  mode: numeric_floor
+  fixed: 12.4.9
+  os:
+  - windows
+  architectures:
+  - x86
+  note: 12.4.9 is the Windows 32-bit subpackage in the 12.5.4 carrier. Raw GuestInfo
+    codes and carrier tags are not installed component versions.
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41244
+  branches:
+  - 13.x.x
+  mode: numeric_floor
+  fixed: 13.0.5
+  os:
+  - windows
+  architectures:
+  - x64
+  note: 12.4.9 is the Windows 32-bit subpackage in the 12.5.4 carrier. Raw GuestInfo
+    codes and carrier tags are not installed component versions.
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41244
+  branches:
+  - 11.x.x
+  - 12.x.x
+  - 13.x.x
+  mode: vendor_package
+  fixed: null
+  os:
+  - linux
+  note: Linux vendors distribute the CVE-2025-41244 package fix; this catalog does
+    not map distribution backports.
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41246
+  branches:
+  - 11.x.x
+  - 12.x.x
+  mode: numeric_floor
+  fixed: 12.5.4
+  os:
+  - windows
+  architectures:
+  - x64
+  note: 12.4.9 is the Windows 32-bit subpackage in the 12.5.4 carrier. Raw GuestInfo
+    codes and carrier tags are not installed component versions.
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41246
+  branches:
+  - 11.x.x
+  - 12.4.x
+  mode: numeric_floor
+  fixed: 12.4.9
+  os:
+  - windows
+  architectures:
+  - x86
+  note: 12.4.9 is the Windows 32-bit subpackage in the 12.5.4 carrier. Raw GuestInfo
+    codes and carrier tags are not installed component versions.
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41246
+  branches:
+  - 13.x.x
+  mode: numeric_floor
+  fixed: 13.0.5
+  os:
+  - windows
+  architectures:
+  - x64
+  note: 12.4.9 is the Windows 32-bit subpackage in the 12.5.4 carrier. Raw GuestInfo
+    codes and carrier tags are not installed component versions.
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41246
+  branches:
+  - 11.x.x
+  - 12.x.x
+  mode: not_affected
+  fixed: null
+  os:
+  - linux
+  note: Matrix explicitly marks Linux 11.x/12.x unaffected for this Windows-only CVE.
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: tools
+  component: tools
+  official_product: VMware Tools
+  advisory: VMSA-2025-0015
+  revision: VMSA-2025-0015.1
+  published: '2025-09-29'
+  updated: '2025-10-30'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36149
+  cves:
+  - CVE-2025-41246
+  branches:
+  - 11.x.x
+  - 12.x.x
+  mode: not_affected
+  fixed: null
+  os:
+  - macos
+  checked_on: '2026-12-20'
+  portal_updated: null
+- product: horizon
+  component: horizon-client
+  official_product: Omnissa Horizon Client for Windows
+  advisory: OMSA-2025-0001
+  revision: null
+  published: null
+  updated: null
+  source: https://docs.omnissa.com/horizon-client-windows-RN-V2503/HorizonClientWindows-ReleaseNotes/
+  cves:
+  - CVE-2025-25230
+  branches:
+  - '2503'
+  mode: exact_fix
+  fixed: '2503'
+  os:
+  - windows
+  note: Official 2503 release notes explicitly resolve this CVE. Advisory PDF could
+    not be read; earlier affected versions and other client/server platforms remain
+    uncatalogued.
+  checked_on: '2026-12-20'
+  portal_updated: '2026-11-13'
+  source_document_date: '2025-04-15'
+- product: vks
+  component: supervisor
+  official_product: VMware vSphere Supervisor
+  advisory: VMSA-2026-0013
+  revision: VMSA-2026-0013
+  published: '2026-12-17'
+  updated: '2026-12-17'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/40167
+  cves:
+  - CVE-2026-126533
+  branches:
+  - 8.x
+  mode: patch_pending
+  fixed: null
+  note: Official matrix lists patch pending and a workaround. VKS service version
+    is not the Supervisor/guest Kubernetes version; mitigation requires separate observed
+    evidence.
+  checked_on: '2026-12-20'
+  portal_updated: '2026-12-18'
+- product: vks
+  component: vkr
+  official_product: vSphere Kubernetes release
+  advisory: VMSA-2026-0013
+  revision: VMSA-2026-0013
+  published: '2026-12-17'
+  updated: '2026-12-17'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/40167
+  cves:
+  - CVE-2026-126533
+  branches:
+  - 1.33.x
+  - 1.34.x
+  - 1.35.x
+  - 1.36.x
+  - 1.37.x
+  mode: patch_pending
+  fixed: null
+  note: Official matrix lists patch pending and a workaround. VKS service version
+    is not the Supervisor/guest Kubernetes version; mitigation requires separate observed
+    evidence.
+  checked_on: '2026-12-20'
+  portal_updated: '2026-12-18'
+- product: vks
+  component: supervisor
+  official_product: VMware Cloud Foundation VMware vSphere Foundation
+  advisory: VMSA-2026-0013
+  revision: VMSA-2026-0013
+  published: '2026-12-17'
+  updated: '2026-12-17'
+  source: https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/40167
+  cves:
+  - CVE-2026-126533
+  branches:
+  - 9.1.x
+  mode: patch_pending
+  fixed: null
+  note: Official matrix lists patch pending and a workaround. VKS service version
+    is not the Supervisor/guest Kubernetes version; mitigation requires separate observed
+    evidence.
+  checked_on: '2026-12-20'
+  portal_updated: '2026-12-18'
+  version_scope: deployment_product
+  deployment_products:
+  - vcf
+  - vsphere-foundation
+  official_component: VMware vSphere Supervisor
