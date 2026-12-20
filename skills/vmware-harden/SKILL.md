@@ -107,6 +107,9 @@ For a weekly missed-scan report, use `vmware-harden report care` with two explic
 an exact target and a shared stable asset list. Read [care report semantics](references/care-report.md)
 for unknown time bases, coverage gaps and conservative finding changes.
 
+For typed SSH, lockdown, administrator-permission and failed-login observations,
+use the [security event workflow](references/security-events.md) with captured source JSON.
+
 ### 2. Custom baseline import + scan
 
 1. Author YAML under `~/.vmware-harden/baselines/my-corp.yaml` (see references for schema)

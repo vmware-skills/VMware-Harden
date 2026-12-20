@@ -107,3 +107,7 @@ Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`li
 ## 快照漏扫关怀报告
 
 [用法与覆盖语义](skills/vmware-harden/references/care-report-CN.md)。
+
+## 结构化安全事件观察
+
+[结构化安全事件观察](skills/vmware-harden/references/security-events-CN.md).
