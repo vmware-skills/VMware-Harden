@@ -153,6 +153,10 @@ def run_scan(
 
         try:
             b = load_builtin(baseline)
+            say("Baseline loaded: " + _baseline_definition_label(b))
+            if b.status == "experimental-collector-pending":
+                say("WARNING: Collector prerequisites pending verification; "
+                    "this baseline definition is not authoritative.")
             # One collector failing used to take the whole scan with it: a
             # baseline listing dfw_rule died on a missing NSX config, and the 17
             # host/vm/datastore rules never ran (lab, 2026-09-16). Each
@@ -464,6 +468,36 @@ def _write_csv(rows: list, twin: Twin | None = None, snapshot_id: str | None = N
     typer.echo(buf.getvalue(), nl=False)
 
 
+def _baseline_definition_label(baseline: Baseline) -> str:
+    status = sanitize(baseline.status) if baseline.status is not None else "production-ready"
+    authoritative = "true" if baseline.status is None else "false"
+    return (
+        f"{sanitize(baseline.id)}; status={status}; authoritative={authoritative}; "
+        f"version={sanitize(baseline.version)}"
+    )
+
+
+def _current_baseline_labels(twin: Twin, snapshot_id: str) -> list[str]:
+    ids = twin.conn.execute(
+        "SELECT baseline_id FROM rule_outcome WHERE snapshot_id = ? "
+        "UNION SELECT baseline_id FROM violation WHERE snapshot_id = ? "
+        "ORDER BY baseline_id", [snapshot_id, snapshot_id],
+    ).fetchall()
+    labels = []
+    for (baseline_id,) in ids:
+        try:
+            baseline = load_builtin(baseline_id)
+            if baseline.id != baseline_id:
+                raise ValueError("definition ID mismatch")
+        except Exception:
+            # A current/custom definition may have been removed or become
+            # unreadable. Its absence supplies no maturity fact about history.
+            labels.append(f"{sanitize(baseline_id)}; status=unknown; authoritative=unknown")
+        else:
+            labels.append(_baseline_definition_label(baseline))
+    return labels or ["unknown (snapshot baseline IDs unavailable)"]
+
+
 def run_report(db: str, format: str = "text", limit: int = 500) -> None:
     """Print a report of the most recent completed snapshot's violations.
 
@@ -574,6 +608,13 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
             # Name the snapshot before anything else: a failed scan is kept out of
             # reports, so these rows can be much older than the scan just run.
             typer.echo(standing["headline"])
+            typer.echo("Historical scan maturity: not recorded")
+            for label in _current_baseline_labels(twin, latest["id"]):
+                typer.echo("Baseline current definition: " + label)
+                if "status=experimental-collector-pending;" in label:
+                    typer.echo("WARNING: Current definition has unverified collector "
+                               "prerequisites; coverage counts alone do not establish "
+                               "authoritative compliance.")
             typer.echo(
                 "Catalog as of "
                 + catalog_meta["catalog_as_of"]
@@ -608,6 +649,7 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
                     if not cov.complete else "No violations."
                 )
             else:
+                posture_groups: dict[str, str] = {}
                 for r in rows:
                     typer.echo(
                         f"  [{r[3].upper():8s}] {r[0]:30s} {r[1]} ({r[2]})"
@@ -616,21 +658,27 @@ def run_report(db: str, format: str = "text", limit: int = 500) -> None:
                     component = tools_for_node(twin, latest["id"], r[1])
                     if component is not None:
                         typer.echo("    Component evidence: " + json.dumps(component))
-                    typer.echo(
-                        "    Security posture: "
-                        + json.dumps(
-                            report_posture(
-                                _evidence(r[4]),
-                                catalog_meta,
-                                observed_at=str(latest.get("scan_finished_at"))
-                                if latest.get("scan_finished_at")
-                                else None,
-                                target=latest.get("target"),
-                                node_id=r[1],
-                                source_health="stale" if standing["later_unfinished"] else "ok",
-                            )
-                        )
+                    serialized = json.dumps(
+                        report_posture(
+                            _evidence(r[4]),
+                            catalog_meta,
+                            observed_at=str(latest.get("scan_finished_at"))
+                            if latest.get("scan_finished_at")
+                            else None,
+                            target=latest.get("target"),
+                            node_id=r[1],
+                            source_health="stale" if standing["later_unfinished"] else "ok",
+                        ),
+                        sort_keys=True,
                     )
+                    label = posture_groups.setdefault(
+                        serialized, f"P{len(posture_groups) + 1:03d}"
+                    )
+                    typer.echo(f"    Security posture: {label}")
+                typer.echo("Security posture details (shared by matching references):")
+                for serialized, label in posture_groups.items():
+                    typer.echo(f"  {label}: {serialized}")
+
                 if truncated:
                     typer.echo(
                         f"\nShowing {len(rows)} of {total} violations "

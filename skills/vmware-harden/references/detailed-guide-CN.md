@@ -83,6 +83,15 @@ vmware-harden web --port 8080  # → http://127.0.0.1:8080
 
 #### 读结果：只看 violations 不构成结论
 
+扫描显示本次实际加载的基线定义成熟度及authoritative标记。文本报告另标current
+definition（当前定义），并注明Historical scan maturity: not recorded：快照未冻结
+当时的成熟度元数据。缺失或无法读取的自定义基线显示unknown。实验性collector-pending
+定义仍需核采集器与数据缺口，即使coverage计数完整。
+
+文本报告为每条违规显示P001等Security posture编号；完整相同对象在报告的
+Security posture details段只打印一次，不同对象使用独立编号。沿编号读取该条违规
+完整的四类事实证据；报告级posture仍在顶部显示。JSON和CSV保留原有逐行结构。
+
 规则只能判定「真的采到了的配置」，而这件事有两种独立的失败方式。**没有任何采集器产出**
 该属性的规则，压根不会执行。而**能执行**的规则，仍可能对某一台主机什么都没判定——
 那台主机上取回的是空值或 `N/A` 哨兵（主机失联、账号权限不足、该 ESXi 版本没有这个设置）。
