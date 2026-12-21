@@ -50,6 +50,24 @@ unknown severity/conclusions. The template omits fetched_at, so Debug records it
 submission-time fallback and public fetch time stays unknown. Keep the original
 source result for re-fetching and review through the input hash/row references.
 
+
+Pass the complete parsed CLI report object as `payload`, without reconstructing it
+from a narrative or selected fields. Argument construction is
+`submit_case_evidence(case_id=CASE_ID, **report["debug_evidence_args"], payload=report)`;
+use the actual tool call, not a description of it. A separate call-level `summary`
+can be concise; the evidence payload retains the original `gaps` array and each
+`events`/`observations` object, including `event_time_basis` and every `reference`
+(`input_sha256`, `source_row`, `source_event_id`). Preserve count/window/coverage
+fields too. An input hash in `query` does not replace per-row references. Do not
+rename gaps into counts/code lists or shorten event/observation structures.
+Whitespace/key ordering may change; parsed evidence fields and values must match
+the CLI output. The helper `debug_evidence_args` itself may be omitted from the
+payload after copying it to call arguments; the evidence fields remain intact.
+Read all of a truncated saved CLI output before constructing the call. If the
+complete object cannot be transferred, report that incomplete submission instead
+of substituting a hand-written payload. Build the timeline from the preserved
+submitted report; keep real-source and synthetic-control evidence separate.
+
 Sources: [EventEx](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.EventEx.html),
 [PermissionAddedEvent](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.PermissionAddedEvent.html),
 [failed logon event](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.BadUsernameSessionEvent.html),
