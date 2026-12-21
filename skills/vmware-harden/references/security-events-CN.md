@@ -35,5 +35,17 @@ Debug submit_case_evidence，再调用record_case_timeline。events载体使用�
 严重度/安全结论保持unknown。模板省略fetched_at，Debug记录提交时间回退，公开抓取
 时间未知。原始源结果通过输入摘要/行号保留可复查入口。
 
+
+将完整解析后的CLI报告对象作为payload，直接复用，不从叙述或选定字段手工重建。
+参数构造为submit_case_evidence(case_id=CASE_ID, **report["debug_evidence_args"],
+payload=report)，实际调用工具。调用层summary可简短；证据payload保留原gaps数组、
+每个events/observations对象及event_time_basis和全部reference（input_sha256、
+source_row、source_event_id），计数/窗口/覆盖字段也保留。query中的输入hash不能代替
+逐行引用。不要把gaps改成数量/代码列表，也不要缩写事件和观察结构。空白/键顺序可变，
+解析后的证据字段和值需与CLI输出一致。辅助debug_evidence_args复制到调用参数后，
+可从payload省略该辅助字段，证据字段仍完整保留。先读全被截断保存的CLI输出再构造
+调用；无法传递完整对象时报告提交不完整，不以手写payload替代。时间线使用已提交
+的完整报告，真实来源与合成控制证据分别保留。
+
 [字段及官方来源](security-events.md)。本批为选定事件类型，其它schema及未取得的历史
 类型分别补证；真实只读样本与合成正反例分别署结果。
