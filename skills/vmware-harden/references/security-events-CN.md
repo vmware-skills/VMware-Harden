@@ -47,5 +47,26 @@ source_row、source_event_id），计数/窗口/覆盖字段也保留。query中
 调用；无法传递完整对象时报告提交不完整，不以手写payload替代。时间线使用已提交
 的完整报告，真实来源与合成控制证据分别保留。
 
+### 补正提交元数据
+
+query从report["debug_evidence_args"]复制，作为独立对象参数传入。嵌在summary中的
+查询JSON或工具参数标记仍是摘要文本，Debug不会将它提取为可选query参数。核实际
+提交参数；证据ID返回成功或payload中仍有辅助query，都不足以核出外层已保存query。
+
+补正会新增一条证据。即使只补外层query或summary，也复用完整原始解析报告：
+
+```python
+args = dict(report["debug_evidence_args"])
+args["summary"] = "补正先前证据E...的query"
+args["case_id"] = CASE_ID
+args["payload"] = report
+submit_case_evidence(**args)
+```
+
+先前证据ID可写在summary中说明来历，payload各字段仍完整保留。gaps保持原数组，
+不要换成gaps_count、gaps_basis或“见E...”指针。原对象已不在时，重新读全原CLI输出；
+无法取回完整对象时报告补正不完整。保留原条目，分别报告原提交与补正结果；核时间线
+来源时使用补正后的证据。
+
 [字段及官方来源](security-events.md)。本批为选定事件类型，其它schema及未取得的历史
 类型分别补证；真实只读样本与合成正反例分别署结果。

@@ -68,6 +68,32 @@ complete object cannot be transferred, report that incomplete submission instead
 of substituting a hand-written payload. Build the timeline from the preserved
 submitted report; keep real-source and synthetic-control evidence separate.
 
+### Correcting submission metadata
+
+Pass `query` as its own object argument, copied from `report["debug_evidence_args"]`.
+Query JSON or tool-parameter markup embedded in `summary` remains summary text;
+Debug does not extract it into the optional `query` argument. Check the submitted
+arguments rather than inferring a stored query from a successful evidence ID or
+from the helper still present inside `payload`.
+
+A correction is a new evidence item. Reuse the complete original parsed report
+for that item even when only its outer query or summary needs correction:
+
+```python
+args = dict(report["debug_evidence_args"])
+args["summary"] = "Corrected query for earlier evidence E..."
+args["case_id"] = CASE_ID
+args["payload"] = report
+submit_case_evidence(**args)
+```
+
+The earlier evidence ID can appear in the summary for provenance. It cannot
+replace any payload fields: preserve the full `gaps` array, not `gaps_count`,
+`gaps_basis` or "see E..." in its place. Re-read the complete original CLI output
+if the object is no longer available; report an incomplete correction if it
+cannot be recovered. Keep the original item and report the correction separately;
+use the corrected evidence when checking timeline sources.
+
 Sources: [EventEx](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.EventEx.html),
 [PermissionAddedEvent](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.PermissionAddedEvent.html),
 [failed logon event](https://developer.broadcom.com/xapis/vsphere-web-services-api/latest/vim.event.BadUsernameSessionEvent.html),
