@@ -1,4 +1,11 @@
-## Unreleased
+## v1.23.0 (2026-12-21) — Evidence-aware reports and component coverage
+
+Text reports reference identical complete posture objects once and retain every violation association; JSON/CSV structures and compliance calculations are unchanged. Scan text labels the loaded baseline, while report text separates current definition maturity from unrecorded historical scan maturity, including collector gaps and unknown definitions.
+
+Validation:1165 local tests passed,5 skipped (isolated checkout lacks sibling source repositories),19 deselected; exact-head CI and independent fixed-wheel/Skill review passed. Affected model interpretation passed the target semantics with complete-readable input; unsupported extra causal inferences remain recorded model-quality failures. No new live scan was run for this formatting change. Salt25-control/54-field collection, other Tools platforms and full VKS/LCM acceptance remain pending.
+
+中文：文本报告对相同完整posture对象编号并复用，保留每条violation对应关系；JSON/CSV结构和合规计算保留。scan展示实际加载的基线状态，report区分当前定义与未记录的历史成熟度，并保留采集缺口及未知定义。本地1165通过、5跳过（隔离工作树缺同级源码）、19排除，准确head CI与独立固定包检查通过；完整可读输入下模型目标语义通过，额外原因推断的失败保留。该格式修正未做新真机扫描；Salt25控制/54字段、其它Tools平台及完整VKS/LCM验收待补。
+
 
 - Assess explicit NSX/Avi/Tools/Operations/Horizon/VKS component evidence against selected official response rows, retaining platform and coverage gaps.
 - 对显式NSX/Avi/Tools/Operations/Horizon/VKS组件证据匹配选定官方响应行，保留平台及覆盖缺口。
