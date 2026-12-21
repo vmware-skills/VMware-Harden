@@ -81,6 +81,19 @@ vmware-harden web --port 8080  # → http://127.0.0.1:8080
 
 #### Reading a result: violations alone are not a verdict
 
+A scan labels the baseline definition actually loaded, including its maturity and
+`authoritative` marker. Text reports label separately the **current definition**
+and state **Historical scan maturity: not recorded**: the snapshot did not freeze
+that metadata. A missing/custom definition is shown as unknown. Experimental
+collector-pending definitions require attention to collector/data gaps even when
+coverage counts are complete.
+
+The text report gives each violation a security-posture reference such as `P001`.
+Full matching objects appear once under “Security posture details”; distinct
+objects have separate references. Follow the reference to read that violation’s
+complete four-fact evidence. The report-wide posture remains at the top. JSON
+and CSV retain their existing per-row structures.
+
 A rule can only judge configuration that was actually gathered, and that fails
 in two independent ways. A rule whose attribute **no collector produces** is not
 executed at all. A rule that *does* run can still learn nothing about one
