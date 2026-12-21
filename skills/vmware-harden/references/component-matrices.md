@@ -57,3 +57,15 @@ exports separately with their filters and observation context.
 Official rows and links ship in
 [`response-matrix.yaml`](../../../vmware_harden/advisories/response-matrix.yaml).
 [Existing advisory commands](cli-reference.md) describes the legacy build catalog.
+
+## Reporting assessment execution
+
+Reconcile the final execution summary with each attempted call: command/purpose,
+host acceptance or rejection, process exit status when execution started, and
+whether an assessment payload was returned. Keep successful `advisories assess`
+results separate from rejected discovery/help or compound shell calls. A host
+refusal has no assessment-process exit status or assessment result; later successful
+assessments retain their conditional verdicts and do not erase that refusal. Report
+both sets with their scope and actual errors. Say all assessment calls succeeded
+only for that verified subset; claim no tool errors only after checking every
+attempt in the session. Missing execution evidence stays unknown.
