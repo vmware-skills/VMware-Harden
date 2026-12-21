@@ -11,6 +11,17 @@ vmware-harden report care --db /path/twin.duckdb \
 Repeat `--asset-id` for each member of the shared inventory. Names are display labels;
 use the stored node IDs. `--evaluated-at 2026-12-08T00:02:00Z` fixes the report clock.
 Snapshot finish timestamps are scan-completion times, not individual API fetch times.
+
+When adding timing differences, pair the snapshot ID/target with its own runner
+record on a proven common UTC basis. Compute each row separately: command exit
+minus that snapshot's finish is the post-completion runner gap; snapshot finish
+minus start is scan duration; after start minus before start is the scan-start
+interval. Keep the row identities and operands with any reported difference. Do
+not substitute one interval for another or summarize unequal gaps with an inferred
+range. If the runner/snapshot pairing or clock basis cannot be established, omit
+that supplementary difference and state the missing pairing. API fetch time stays
+unknown without its own source timestamps.
+
 Both snapshots must belong to the explicit target. Proven UTC observation intervals
 must be complete and nonoverlapping. Report reads open the database read-only.
 
