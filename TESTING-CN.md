@@ -28,4 +28,4 @@ CI 只验证本地回归。
 
 能力评分默认写临时运行目录；设置 `VMWARE_CAPABILITY_OUTPUT=/绝对路径/scores.json` 可保留结果，不再隐式改写已跟踪基线。
 
-旧数据库迁移回归从 Git tag `v1.8.9` 读取历史 schema，运行前需取得历史/tag；CI 使用完整 checkout。
+旧数据库迁移回归读取仓内受控夹具 `tests/fixtures/schema-v1.8.9.json`，其中记录历史 `v1.8.9` schema 来源与摘要。测试运行无需 Git 历史或 tag，源码归档已包含该夹具。
