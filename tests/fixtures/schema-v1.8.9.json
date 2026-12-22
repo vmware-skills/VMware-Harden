@@ -1,0 +1,17 @@
+{
+  "source": "v1.8.9:vmware_harden/store/schema.py",
+  "source_sha256": "ebe2f4839d1053b144cad8571f51f46bd2abb4e2adefb5a7e40bf144bed83b45",
+  "ddl": [
+    "\n    CREATE TABLE IF NOT EXISTS nodes (\n        id VARCHAR PRIMARY KEY,\n        type VARCHAR NOT NULL,\n        target VARCHAR NOT NULL DEFAULT '_legacy',\n        name VARCHAR,\n        attrs JSON,\n        first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n        last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n    )\n    ",
+    "\n    CREATE TABLE IF NOT EXISTS snapshots (\n        id VARCHAR PRIMARY KEY,\n        target VARCHAR NOT NULL,\n        scan_started_at TIMESTAMP NOT NULL,\n        scan_finished_at TIMESTAMP,\n        status VARCHAR DEFAULT 'running'\n    )\n    ",
+    "\n    CREATE TABLE IF NOT EXISTS node_state (\n        snapshot_id VARCHAR NOT NULL,\n        node_id VARCHAR NOT NULL,\n        state_hash VARCHAR NOT NULL,\n        state_json JSON,\n        PRIMARY KEY (snapshot_id, node_id)\n    )\n    ",
+    "\n    CREATE TABLE IF NOT EXISTS change_event (\n        id VARCHAR PRIMARY KEY,\n        snapshot_id VARCHAR NOT NULL,\n        node_id VARCHAR NOT NULL,\n        field VARCHAR NOT NULL,\n        old_value VARCHAR,\n        new_value VARCHAR,\n        detected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n    )\n    ",
+    "\n    CREATE TABLE IF NOT EXISTS violation (\n        id VARCHAR PRIMARY KEY,\n        snapshot_id VARCHAR NOT NULL,\n        baseline_id VARCHAR NOT NULL,\n        rule_id VARCHAR NOT NULL,\n        node_id VARCHAR NOT NULL,\n        severity VARCHAR NOT NULL,\n        evidence JSON,\n        detected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n        -- RESERVED: `status` is intentionally unwired. Every violation is\n        -- written 'open' and never transitioned; there is no resolve/ack flow\n        -- yet (a scan re-derives the full violation set each run). The column\n        -- is kept as the schema anchor for a future resolve/acknowledge\n        -- workflow \u2014 it is NOT a missing-update bug.\n        status VARCHAR DEFAULT 'open'\n    )\n    ",
+    "\n    CREATE TABLE IF NOT EXISTS remediation (\n        id VARCHAR PRIMARY KEY,\n        violation_id VARCHAR NOT NULL,\n        suggestion JSON,\n        confidence DOUBLE,\n        executed_at TIMESTAMP,\n        pilot_task_id VARCHAR\n    )\n    ",
+    "CREATE INDEX IF NOT EXISTS idx_violation_snapshot ON violation(snapshot_id)",
+    "CREATE INDEX IF NOT EXISTS idx_node_state_snapshot ON node_state(snapshot_id)",
+    "CREATE INDEX IF NOT EXISTS idx_change_event_snapshot ON change_event(snapshot_id)",
+    "CREATE INDEX IF NOT EXISTS idx_change_event_node ON change_event(node_id)",
+    "CREATE INDEX IF NOT EXISTS idx_remediation_violation ON remediation(violation_id)"
+  ]
+}
