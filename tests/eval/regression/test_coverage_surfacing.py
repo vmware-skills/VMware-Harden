@@ -198,19 +198,13 @@ def test_coverage_for_reads_only_its_own_snapshot(tmp_path: Path, capsys):
 
 def _pre_1_9_database(tmp_path: Path) -> Path:
     """A twin.duckdb as v1.8.9 built it: no ``rule_outcome`` table."""
-    import subprocess
-
     import duckdb
 
-    src = subprocess.run(
-        ["git", "show", "v1.8.9:vmware_harden/store/schema.py"],
-        capture_output=True, text=True, encoding="utf-8", check=True,
-    ).stdout
-    ns: dict = {}
-    exec(src, ns)  # noqa: S102 - our own tagged source, not user input
+    fixture = Path(__file__).resolve().parents[2] / "fixtures" / "schema-v1.8.9.json"
+    ddl = json.loads(fixture.read_text(encoding="utf-8"))["ddl"]
     db = tmp_path / "old.duckdb"
     conn = duckdb.connect(str(db))
-    for stmt in ns["DDL"]:
+    for stmt in ddl:
         conn.execute(stmt)
     conn.execute(
         "INSERT INTO snapshots (id, target, scan_started_at, scan_finished_at, status) "

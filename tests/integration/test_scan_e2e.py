@@ -171,7 +171,8 @@ def test_scan_creates_db_directory(tmp_path: Path):
 def test_scan_expands_user_home(tmp_path: Path, monkeypatch):
     """`~/...` should be expanded to the user home (or HOME override)."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    db = "~/twin.duckdb"  # under monkeypatched HOME
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    db = "~/twin.duckdb"  # under monkeypatched home
     with patch(
         "vmware_harden.collectors.hosts._fetch_hosts", return_value=HOSTS
     ):
