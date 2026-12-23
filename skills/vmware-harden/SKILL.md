@@ -200,7 +200,7 @@ Harden does not connect to vCenter directly — it relies on vmware-aiops collec
 The advisor falls back to a deterministic mock template when no API key is present. Set `export ANTHROPIC_API_KEY=...` in your shell or in `~/.vmware-harden/.env` for live LLM-driven suggestions.
 
 ### `uvx` reports "UnknownIssuer" behind a corporate TLS proxy
-Don't use `uvx` for the MCP server in this environment. Use the entry point installed by `uv tool install`:
+Don't use `uvx` for the [MCP](https://github.com/vmware-skills/marketplace/blob/main/docs/mcp-guide.md) server in this environment. Use the entry point installed by `uv tool install`:
 
 ```json
 {
