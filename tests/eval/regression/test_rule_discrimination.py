@@ -22,10 +22,12 @@ in ``test_real_shape_rule_parity.py``. Saying so here rather than letting the
 file's name imply otherwise — a check that reads as broader than it is, is how
 the defect this whole release addresses went unnoticed.
 """
+import importlib.util
 import itertools
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 import pytest
@@ -184,21 +186,27 @@ def _reset(twin: Twin) -> None:
 @pytest.fixture(scope="module")
 def probe_results(tmp_path_factory) -> dict:
     """Run every evaluable rule against its generated estate, once."""
-    twin = Twin(tmp_path_factory.mktemp("discriminate") / "t.duckdb")
-    results = {}
-    try:
-        for rule_id, rule in sorted(_evaluable_rules().items()):
-            matched, inserted = _populate(twin, rule)
-            _reset(twin)
-            # An absence check ("no default-deny rule exists") can only fire on
-            # an estate that lacks the thing, so the empty case is part of the
-            # spread rather than a special case.
-            twin.start_snapshot("empty")
-            on_empty = len(execute_query_check(twin, rule.check))
-            results[rule_id] = (matched, inserted, on_empty)
-    finally:
-        twin.close()
-    return results
+    # DuckDB probes optional pandas for bound Python values. Cache a confirmed
+    # missing module only while building these string/JSON estates; installed
+    # pandas and later tests keep their normal import behaviour.
+    with pytest.MonkeyPatch.context() as patch:
+        if "pandas" not in sys.modules and importlib.util.find_spec("pandas") is None:
+            patch.setitem(sys.modules, "pandas", None)
+        twin = Twin(tmp_path_factory.mktemp("discriminate") / "t.duckdb")
+        results = {}
+        try:
+            for rule_id, rule in sorted(_evaluable_rules().items()):
+                matched, inserted = _populate(twin, rule)
+                _reset(twin)
+                # An absence check ("no default-deny rule exists") can only fire on
+                # an estate that lacks the thing, so the empty case is part of the
+                # spread rather than a special case.
+                twin.start_snapshot("empty")
+                on_empty = len(execute_query_check(twin, rule.check))
+                results[rule_id] = (matched, inserted, on_empty)
+        finally:
+            twin.close()
+        return results
 
 
 @pytest.mark.unit

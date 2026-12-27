@@ -34,3 +34,5 @@ CI runs the local regression contract; it does not certify lab/UAT. See [中文�
 Capability output defaults to a temporary run directory. Set `VMWARE_CAPABILITY_OUTPUT=/absolute/path/scores.json` to retain it. Tracked baseline scores are never implicitly rewritten.
 
 The pre-1.9 database migration regressions load the tracked `tests/fixtures/schema-v1.8.9.json`, which records the historical `v1.8.9` schema source and digest. Running these tests requires no Git history or tags; source archives include the fixture.
+
+The rule-discrimination fixture caches a confirmed missing optional `pandas` module only during its generated string/JSON estate. This avoids repeated DuckDB import discovery; installed modules and later tests retain their original import state. Candidate values, rule queries and verdict assertions remain the same.
