@@ -90,6 +90,8 @@ _TOOL_ARGS: dict[str, dict[str, Any]] = {
     "scan_target": {"target": "lab", "baseline": "cis-vmware-esxi-8.0-subset"},
     "list_stig_controls": {},
     "describe_stig_content_sync": {},
+    "get_security_posture_report": {"snapshot_id": "absent", "target": "lab",
+                                    "asset_ids": ["lab:host-1"]},
 }
 
 

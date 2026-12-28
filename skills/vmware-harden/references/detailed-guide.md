@@ -497,3 +497,5 @@ compares a scan with the latest prior scan that collected each node type, and
 than kept as an unused library entry point. 9.x-specific controls are not added
 without an authoritative control definition and evidence source; inherited
 baselines do not prove 9.x appliance validation.
+
+Selected historical security report (unreleased): [CLI/MCP and source semantics](security-report.md).

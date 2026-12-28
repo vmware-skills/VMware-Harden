@@ -151,3 +151,82 @@ def security_events(
         typer.echo("Invalid event JSON, source fields, target or UTC-aware window.", err=True)
         raise typer.Exit(2) from None
     typer.echo(json.dumps(result, ensure_ascii=True))
+
+
+@app.command("security")
+@cli_local("reads an explicit local snapshot and projects recorded security evidence")
+def security(
+    snapshot: str = typer.Option(
+        ..., help="Exact historical snapshot ID; never defaults to latest."
+    ),
+    target: str = typer.Option(..., help="Exact target recorded by that snapshot."),
+    asset_id: list[str] = typer.Option(
+        ..., help="Exact stored asset ID; repeat for the inventory."
+    ),
+    db: str = typer.Option("~/.vmware-harden/twin.duckdb", envvar="VMWARE_HARDEN_DB"),
+    format: str = typer.Option("json", help="json or text; both retain the same evidence fields."),
+    before: str | None = typer.Option(
+        None, help="Explicit earlier snapshot for historical comparison."
+    ),
+    max_age_hours: int = typer.Option(168, min=1, help="Freshness interval in hours."),
+    evaluated_at: str | None = typer.Option(
+        None, help="Timezone-aware evaluation time; defaults to now."
+    ),
+    sources: str | None = typer.Option(
+        None, help="Optional local JSON list of historical source claims."
+    ),
+    context: str | None = typer.Option(
+        None, help="Optional local JSON list of MVP1/2 exported reports."
+    ),
+) -> None:
+    """Read recorded coverage, findings and four separate security facts without rescanning."""
+    import json
+    from pathlib import Path
+
+    from vmware_harden.security_report import SecurityReportError, report_from_file
+
+    def read_list(path):
+        if path is None:
+            return None
+
+        def distinct(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError
+                result[key] = value
+            return result
+
+        with Path(path).expanduser().open(mode="rb") as handle:
+            raw = handle.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024:
+            raise ValueError
+        value = json.loads(raw.decode("utf-8"), object_pairs_hook=distinct)
+        if type(value) is not list:
+            raise ValueError
+        return value
+
+    try:
+        if format not in {"json", "text"}:
+            raise ValueError
+        result = report_from_file(
+            db,
+            snapshot,
+            target=target,
+            asset_ids=asset_id,
+            evaluated_at=evaluated_at,
+            max_age_hours=max_age_hours,
+            before_snapshot_id=before,
+            source_reports=read_list(sources),
+            context_evidence=read_list(context),
+        )
+    except (OSError, ValueError, UnicodeError, RecursionError, SecurityReportError):
+        typer.echo(
+            "Cannot report security: check existing DB, exact snapshot/target/assets, "
+            "timezone-aware time and JSON-list evidence files.",
+            err=True,
+        )
+        raise typer.Exit(2) from None
+    if format == "text":
+        typer.echo("Historical security evidence — current state unknown")
+    typer.echo(json.dumps(result, ensure_ascii=True, indent=2 if format == "text" else None))
