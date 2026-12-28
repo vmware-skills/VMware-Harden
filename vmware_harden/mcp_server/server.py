@@ -542,6 +542,9 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
             context_evidence: Optional serialized deployment_security_report or
                 permission_exposure_report v1 objects, projected as historical context.
         """
+        from mcp.server.fastmcp.exceptions import ToolError
+        from vmware_policy import BudgetExceeded, PolicyDenied
+
         try:
             return t.get_security_posture_report(
                 snapshot_id,
@@ -553,6 +556,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
                 source_reports=source_reports,
                 context_evidence=context_evidence,
             )
+        except PolicyDenied:
+            # The shared decorator audits this as denied, not error. Let the SDK
+            # produce a failed frame without exposing the configured rule text.
+            raise ToolError("Policy denied this report; inspect the matching audit/rule.") from None
+        except BudgetExceeded:
+            raise ToolError("Report request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {
                 "error": _safe_error(e, "get_security_posture_report"),

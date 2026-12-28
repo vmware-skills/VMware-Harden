@@ -549,13 +549,29 @@ def test_real_policy_denial_precedes_database_read_and_audits_once(database, tmp
 
     monkeypatch.setattr(reporting, "report_from_file", forbidden)
     server = build_server(database)
-    value = server._tool_manager.get_tool("get_security_posture_report").fn(
-        snapshot_id="s",
-        target="lab",
-        asset_ids=IDS,
-        context_evidence=[{"password": "PRIVATE-AUDIT-SENTINEL"}],
+    import asyncio
+
+    from mcp import types
+    from vmware_policy import serve
+
+    serve.configure(server, serve.ServeOptions(skill="harden"))
+    request = types.CallToolRequest(
+        method="tools/call",
+        params=types.CallToolRequestParams(
+            name="get_security_posture_report",
+            arguments={
+                "snapshot_id": "s",
+                "target": "lab",
+                "asset_ids": IDS,
+                "context_evidence": [{"password": "PRIVATE-AUDIT-SENTINEL"}],
+            },
+        ),
     )
-    assert value["error"] == "PolicyDenied: operation failed."
+    frame = asyncio.run(server._mcp_server.request_handlers[types.CallToolRequest](request)).root
+    assert frame.isError is True
+    value = frame.structuredContent["vmware_error"]
+    assert "Policy denied" in value["error"]
+    assert "PRIVATE-AUDIT-SENTINEL" not in frame.model_dump_json()
     conn = sqlite3.connect(audit_path)
     try:
         rows = conn.execute("SELECT tool,status,params,result,surface FROM audit_log").fetchall()
@@ -586,3 +602,97 @@ def test_zero_rule_scope_is_not_a_judged_asset(database):
     change(database, "UPDATE rule_outcome SET nodes_in_scope=0")
     value = read(database)
     assert value["assets"][0]["baseline_status"] == "unknown"
+
+
+@pytest.mark.parametrize("kind", ["host", "vm"])
+def test_provided_identity_rejects_known_collector_type_conflict(database, kind):
+    before_snapshot(database)
+    if kind == "vm":
+        change(database, "UPDATE nodes SET type='vm'")
+        change(database, "UPDATE snapshots SET covered_types='[\"vm\"]'")
+    sources = [
+        source_for(database, snapshot="before", node=IDS[0], when="2026-12-28T09:00:30Z", na=False),
+        source_for(database, node=IDS[0], na=False),
+    ]
+    for source in sources:
+        identity = source["assets"][0]["identity"]
+        if kind == "host":
+            identity.update(
+                entity_type="VirtualMachine",
+                entity_id="vm-42",
+                vm_instance_uuid="33333333-3333-4333-8333-333333333333",
+            )
+    value = read(database, before_snapshot_id="before", source_reports=sources)
+    assert all(s["status"] == "unknown" for s in value["source_inputs"])
+    row = next(r for r in value["comparison"]["changes"] if r["node_id"] == IDS[0])
+    assert row["change"] == "unknown"
+
+
+@pytest.mark.parametrize("same_instance", [True, False])
+def test_vm_comparison_needs_same_supplied_instance_uuid(database, same_instance):
+    before_snapshot(database)
+    change(database, "UPDATE nodes SET type='vm'")
+    change(database, "UPDATE snapshots SET covered_types='[\"vm\"]'")
+    sources = [
+        source_for(database, snapshot="before", node=IDS[0], when="2026-12-28T09:00:30Z", na=False),
+        source_for(database, node=IDS[0], na=False),
+    ]
+    for index, source in enumerate(sources):
+        source["assets"][0]["identity"].update(
+            entity_type="VirtualMachine",
+            entity_id="vm-42",
+            vm_instance_uuid=(
+                "33333333-3333-4333-8333-333333333333"
+                if same_instance or index == 0
+                else "44444444-4444-4444-8444-444444444444"
+            ),
+        )
+    value = read(database, before_snapshot_id="before", source_reports=sources)
+    row = next(r for r in value["comparison"]["changes"] if r["node_id"] == IDS[0])
+    assert row["change"] == ("resolved_in_provided_history" if same_instance else "unknown")
+
+
+def test_target_limited_role_uses_explicit_report_scope_without_connection_profile(
+    database, monkeypatch
+):
+    import vmware_aiops.config as config
+    from vmware_policy import roles, serve
+
+    from vmware_harden import policy_roles
+    from vmware_harden import security_report as reporting
+    from vmware_harden.mcp_server.server import build_server
+
+    def no_profile():
+        raise FileNotFoundError("synthetic missing connection profile")
+
+    monkeypatch.setattr(config, "load_config", no_profile)
+    parsed, errors = roles.parse_roles("""roles:
+ report-reader:
+  approve: none
+  skills:
+   harden: {tools: read, allow_write: [], allow_escape: [], targets: [lab]}
+""")
+    assert not errors
+    monkeypatch.setattr(
+        roles,
+        "check_call",
+        lambda skill, tool, params: roles.decide(parsed["report-reader"], skill, tool, params),
+    )
+    server = build_server(database)
+    serve._record_registry(server, "harden")
+    fn = server._tool_manager.get_tool("get_security_posture_report").fn
+    value = fn(snapshot_id="s", target="lab", asset_ids=IDS, evaluated_at=NOW.isoformat())
+    assert value["selected_coverage"]["requested_assets"] == 3
+
+    def no_database(*args, **kwargs):
+        pytest.fail("wrong role target opened DB")
+
+    monkeypatch.setattr(reporting, "report_from_file", no_database)
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    with pytest.raises(ToolError, match="Policy denied"):
+        fn(snapshot_id="s", target="other", asset_ids=IDS)
+    # Ordinary scan/default resolution keeps the connection-profile requirement.
+    for target in ["lab", None]:
+        with pytest.raises(FileNotFoundError):
+            policy_roles._target_name(target)

@@ -22,7 +22,10 @@ vmware-harden report security --db /absolute/path/twin.duckdb \
 MCP 必填 `snapshot_id`、`target`、`asset_ids`，可选 `before_snapshot_id`、
 `evaluated_at`、`max_age_hours`、`source_reports`、`context_evidence`。
 只读服务既有配置的 Twin，无调用方文件路径参数。沿用 Policy、审计与角色门；
-本地报告沿 Harden 既有 `local` Policy environment，源 target 名为生产环境亦如此。
+本地报告沿 Harden 既有 `local` Policy environment，源 target 名为生产环境亦如此。仅新报告入口以内调用范围按明确快照target核受限
+角色，不要求实时AIops profile；返回/异常即恢复范围。scan/default target仍沿旧解析，
+报告body继续拒绝与snapshot实际target不符。已知Policy/预算拒绝走消毒的SDK失败帧，
+原单条denied/budget审计边界保留。
 
 ## 结论范围
 
@@ -55,6 +58,8 @@ snapshot_id、observed_at_utc、assets。每资产含 asset_id、准确历史 st
 identity 和 not_applicable_rules。身份为 vcenter_instance_uuid、entity_type、
 entity_id；VM 另需 vm_instance_uuid，BIOS UUID 不足。identity 可为 null 表未知。
 来源 UTC 要在选定已完成快照窗口内，target/快照/资产/hash 均需准确绑定。
+声明的typed身份须兼容已记录collector类型：当前host→HostSystem、vm→VirtualMachine、
+datastore→Datastore；矛盾或无法关联的类型保持unknown。
 
 不适用规则含 baseline_id、rule_id、rule_fingerprint、basis、evidence_ref。
 basis 仅四种：platform_outside_rule_applicability、object_kind_outside_rule_applicability、

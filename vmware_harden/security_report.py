@@ -19,6 +19,7 @@ from vmware_harden.posture import catalog_coverage, four_facts
 from vmware_harden.store.twin import Twin
 
 _FINGERPRINT = re.compile(r"[0-9a-fA-F]{64}")
+_ENTITY_TYPES = {"host": "HostSystem", "vm": "VirtualMachine", "datastore": "Datastore"}
 _TABLES = {"snapshots", "nodes", "node_state", "rule_outcome", "rule_node_gap", "violation"}
 
 
@@ -241,9 +242,10 @@ def _provided_sources(twin, schema, contexts, target, assets, payloads, now):
             if sid not in contexts:
                 raise SourceContractError("source_snapshot_not_selected")
             snapshot = contexts[sid]
-            hashes = {}
+            hashes, kinds = {}, {}
             for node in assets:
                 kind, state, valid = _state(twin, schema, sid, node, target)
+                kinds[node] = kind
                 hashes[node] = (
                     hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
                     if kind and valid
@@ -257,6 +259,20 @@ def _provided_sources(twin, schema, contexts, target, assets, payloads, now):
                 state_hashes=hashes,
                 evaluated_at=now,
             )
+            for node, value in list(bound.items()):
+                identity = value["asset"]["identity"]
+                if identity is not None:
+                    expected = _ENTITY_TYPES.get(kinds.get(node))
+                    if expected is None or identity["entity_type"] != expected:
+                        bound.pop(node)
+                        gaps.append(
+                            {
+                                "asset_id": node,
+                                "reason_code": "source_asset_kind_unknown"
+                                if expected is None
+                                else "source_asset_kind_incompatible",
+                            }
+                        )
             for node, value in bound.items():
                 key = (sid, node)
                 if key in bindings:

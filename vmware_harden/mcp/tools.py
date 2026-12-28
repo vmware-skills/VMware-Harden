@@ -10,6 +10,8 @@ from pathlib import Path
 
 from vmware_policy import paginated, vmware_tool
 
+from vmware_harden.policy_roles import _snapshot_target_scope
+
 # Module-level state — set by build_server() so tools can read it
 _DB_PATH: Path | None = None
 
@@ -488,6 +490,7 @@ def scan_target(
         twin.close()
 
 
+@_snapshot_target_scope
 @vmware_tool(risk_level="low", sensitive_params=["source_reports", "context_evidence"])
 def get_security_posture_report(
     snapshot_id: str,

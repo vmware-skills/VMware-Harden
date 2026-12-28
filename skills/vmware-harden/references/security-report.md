@@ -26,7 +26,12 @@ MCP arguments are `snapshot_id`, `target`, `asset_ids`, and optional
 `context_evidence`. It reads only the server-configured Twin; there is no caller
 file-path argument. Existing Policy/audit/role enforcement applies. The local
 report uses Harden's existing `local` Policy environment, including when the
-recorded target name refers to a production source.
+recorded target name refers to a production source. Only this new entry resolves
+an explicit snapshot target for target-limited roles without a live AIops profile;
+its internal call scope is restored on return. Scan/default-target resolution is
+unchanged. The body still rejects a snapshot whose recorded target differs.
+Known Policy/budget refusals use a sanitized SDK failure frame and retain the
+original single denied/budget audit boundary.
 
 ## Reading the result
 
@@ -96,7 +101,9 @@ persist. It does not authenticate the supplier or create live trust.
 This is a **synthetic schema example**, not runnable platform evidence: replace
 all placeholders with existing exact records. Bind target/snapshot/selected asset,
 canonical captured hash and observation UTC within the completed snapshot window.
-A VM identity additionally requires `vm_instance_uuid` (BIOS UUID is insufficient).
+Provided typed identities must be compatible with the recorded collector type:
+currently host→HostSystem, vm→VirtualMachine and datastore→Datastore. A mismatch
+or an unassociated type remains unknown. A VM identity additionally requires `vm_instance_uuid` (BIOS UUID is insufficient).
 `identity` may be null for explicitly unknown cross-run identity. The four allowed
 applicability bases are `platform_outside_rule_applicability`,
 `object_kind_outside_rule_applicability`, `version_outside_rule_applicability`,
