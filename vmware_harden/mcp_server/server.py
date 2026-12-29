@@ -289,6 +289,9 @@ def _target_instructions() -> str:
 
 def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMCP:
     """Construct and configure the MCP server."""
+    from mcp.server.fastmcp.exceptions import ToolError
+    from vmware_policy import BudgetExceeded, PolicyDenied
+
     t._DB_PATH = Path(os.path.expanduser(str(db_path)))
     server = FastMCP("vmware-harden", instructions=_target_instructions())
 
@@ -312,6 +315,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         and scan_target."""
         try:
             return t.list_baselines()
+        except PolicyDenied:
+            raise ToolError(
+                "Policy denied this request; inspect the matching audit/rule."
+            ) from None
+        except BudgetExceeded:
+            raise ToolError("Request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {"error": _safe_error(e, "list_baselines"), "hint": _HINT_BASELINES}
 
@@ -353,6 +362,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         """
         try:
             return t.list_violations(severity, limit=limit, offset=offset, depth=depth)
+        except PolicyDenied:
+            raise ToolError(
+                "Policy denied this request; inspect the matching audit/rule."
+            ) from None
+        except BudgetExceeded:
+            raise ToolError("Request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {"error": _safe_error(e, "list_violations"), "hint": _HINT_VIOLATIONS}
 
@@ -375,6 +390,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         """
         try:
             return t.get_remediation(violation_id)
+        except PolicyDenied:
+            raise ToolError(
+                "Policy denied this request; inspect the matching audit/rule."
+            ) from None
+        except BudgetExceeded:
+            raise ToolError("Request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {"error": _safe_error(e, "get_remediation"), "hint": _HINT_REMEDIATION}
 
@@ -400,6 +421,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         """
         try:
             return t.list_drift_events(limit)
+        except PolicyDenied:
+            raise ToolError(
+                "Policy denied this request; inspect the matching audit/rule."
+            ) from None
+        except BudgetExceeded:
+            raise ToolError("Request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {"error": _safe_error(e, "list_drift_events"), "hint": _HINT_DRIFT}
 
@@ -423,6 +450,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         """
         try:
             return t.get_baseline_rules(baseline_id)
+        except PolicyDenied:
+            raise ToolError(
+                "Policy denied this request; inspect the matching audit/rule."
+            ) from None
+        except BudgetExceeded:
+            raise ToolError("Request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {
                 "error": _safe_error(e, "get_baseline_rules"),
@@ -459,6 +492,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         """
         try:
             return t.scan_target(target, baseline)
+        except PolicyDenied:
+            raise ToolError(
+                "Policy denied this request; inspect the matching audit/rule."
+            ) from None
+        except BudgetExceeded:
+            raise ToolError("Request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {"error": _safe_error(e, "scan_target"), "hint": _HINT_SCAN}
 
@@ -486,6 +525,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         """
         try:
             return t_stig.list_stig_controls(limit=limit, offset=offset)
+        except PolicyDenied:
+            raise ToolError(
+                "Policy denied this request; inspect the matching audit/rule."
+            ) from None
+        except BudgetExceeded:
+            raise ToolError("Request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {"error": _safe_error(e, "list_stig_controls"), "hint": _HINT_STIG}
 
@@ -505,6 +550,12 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
         exists; use list_stig_controls to see the actual controls."""
         try:
             return t_stig.describe_stig_content_sync()
+        except PolicyDenied:
+            raise ToolError(
+                "Policy denied this request; inspect the matching audit/rule."
+            ) from None
+        except BudgetExceeded:
+            raise ToolError("Request refused by budget; inspect local guard state.") from None
         except Exception as e:
             return {
                 "error": _safe_error(e, "describe_stig_content_sync"),
