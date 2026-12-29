@@ -10,6 +10,8 @@ from pathlib import Path
 
 from vmware_policy import paginated, vmware_tool
 
+from vmware_harden.policy_roles import _snapshot_target_scope
+
 # Module-level state — set by build_server() so tools can read it
 _DB_PATH: Path | None = None
 
@@ -486,3 +488,38 @@ def scan_target(
         }
     finally:
         twin.close()
+
+
+@_snapshot_target_scope
+@vmware_tool(risk_level="low", sensitive_params=["source_reports", "context_evidence"])
+def get_security_posture_report(
+    snapshot_id: str,
+    target: str,
+    asset_ids: list[str],
+    evaluated_at: str | None = None,
+    max_age_hours: int = 168,
+    before_snapshot_id: str | None = None,
+    source_reports: list[dict] | None = None,
+    context_evidence: list[dict] | None = None,
+) -> dict:
+    """[READ] Explicit historical snapshot evidence from the configured local Twin."""
+    from vmware_harden.security_report import SecurityReportError, report_from_file
+
+    # Use only the server-configured local file; the caller cannot supply a path.
+    try:
+        path = _resolve_db()
+    except (OSError, ValueError):
+        raise SecurityReportError(
+            "Select an existing local Twin in the server configuration."
+        ) from None
+    return report_from_file(
+        path,
+        snapshot_id,
+        target=target,
+        asset_ids=asset_ids,
+        evaluated_at=evaluated_at,
+        max_age_hours=max_age_hours,
+        before_snapshot_id=before_snapshot_id,
+        source_reports=source_reports,
+        context_evidence=context_evidence,
+    )

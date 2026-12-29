@@ -1,3 +1,14 @@
+## Unreleased — selected historical security report
+
+Add `report security` / `get_security_posture_report` for explicit local snapshot,
+target and asset inventory. Preserve historical findings and coverage, unknown
+source/identity gaps, optional unverified source/context records and four separate
+security facts. The new path opens Twin read-only and does not rescan or migrate.
+
+中文：新增明确本地快照、target、资产清单的 `report security` /
+`get_security_posture_report`；保留历史发现/覆盖、未知来源与身份缺口，可选来源及
+上下文标记未验证历史，四事实分列。新路径只读 Twin，不重扫或迁移。
+
 ## v1.23.0 (2026-12-21) — Evidence-aware reports and component coverage
 
 Text reports reference identical complete posture objects once and retain every violation association; JSON/CSV structures and compliance calculations are unchanged. Scan text labels the loaded baseline, while report text separates current definition maturity from unrecorded historical scan maturity, including collector gaps and unknown definitions.

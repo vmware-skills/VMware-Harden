@@ -26,7 +26,7 @@
 
 AI 原生的 VMware 合规与基线核查工具，`vmware-*` skill 家族成员。
 
-- **对 vSphere 只读**：全部 8 个 MCP 工具均带 `[READ]` 标记，没有任何一个会修改受管的 VMware
+- **对 vSphere 只读**：全部 9 个 MCP 工具均带 `[READ]` 标记，没有任何一个会修改受管的 VMware
   基础设施；`scan_target` 只写本地 twin DB（它自己观测结果的缓存）。详见[只读设计](#只读设计)。
 
 容器示例先在本地构建带版本标签的镜像，再用 `--pull=never` 运行，避免回退到镜像仓库拉取。本地版本标签不等于不可变的镜像摘要。
@@ -193,9 +193,10 @@ Harden 的实时采集复用 `~/.vmware-aiops/config.yaml`；保留 `[collectors
 vmware-harden mcp  # stdio MCP server（旧入口 vmware-harden-mcp 仍兼容）
 ```
 
-MCP 客户端配置模板见 `examples/mcp-configs/*.json`。8 个 MCP 工具全部只读：
+MCP 客户端配置模板见 `examples/mcp-configs/*.json`。9 个 MCP 工具全部只读：
 `list_baselines`、`list_violations`、`get_remediation`、`list_drift_events`、
-`get_baseline_rules`、`scan_target`。
+`get_baseline_rules`、`scan_target`、`list_stig_controls`、`describe_stig_content_sync`、
+`get_security_posture_report`。
 
 > **公司 TLS 代理网络下？** 不要用 `uvx` 启动 MCP server（可能报
 > `invalid peer certificate: UnknownIssuer`）。改用 `uv tool install` 装好后的入口
@@ -325,7 +326,7 @@ YAML 支持 `extends:` 从内置基线继承。用户目录下的同名基线优
 
 ### 只读设计
 
-vmware-harden 在设计上就是只读的 —— 8 个 MCP 工具全部带 `[READ]` 标记，没有任何一个会修改受管的
+vmware-harden 在设计上就是只读的 —— 9 个 MCP 工具全部带 `[READ]` 标记，没有任何一个会修改受管的
 VMware 基础设施。`scan_target` 也只写本地 twin DB（`~/.vmware-harden/twin.duckdb`，观测结果的缓存，
 不是受管基础设施）。本 skill 从不执行修复，修复一律交由 vmware-pilot。
 
@@ -444,7 +445,7 @@ pytest tests/eval/regression -v -m lab
 
 - 221 项测试通过
 - Bandit：任意严重级别下 0 issue
-- 全部 8 个 MCP 工具均被审计
+- 全部 9 个 MCP 工具均被审计
 - SKILL.md ≤ 3000 词，符合家族规范
 - SECURITY.md 含 6 个要素 + Broadcom 声明
 - 6 组内置基线（99 条规则）
@@ -481,3 +482,5 @@ DFW 规则现在将真实父策略的 `display_name` 保存为 `section_name`。
 ## Salt 9.1.2控制来源与覆盖
 
 25项版本标记控制及组件取证要求见[固定来源/字段/collector矩阵](salt-9.1.2-controls-CN.md)。
+
+选定历史安全状态报告（未发布）：[CLI/MCP与来源语义](security-report-CN.md)。

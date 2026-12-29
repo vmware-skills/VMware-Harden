@@ -209,7 +209,9 @@ _TARGET_RULE = (
     "Choose it from what the user asked. A vcenter target scans every ESXi host it "
     "manages; an esxi target scans only that host. If the request does not say "
     "which, and the configured targets could answer differently, ask the user which "
-    "one before querying. The reading tools take no `target`: list_violations and "
+    "one before querying. get_security_posture_report instead requires an explicit "
+    "recorded snapshot, target and asset inventory; it makes no network request. "
+    "The other reading tools take no `target`: list_violations and "
     "list_drift_events read the most recently completed snapshot, whichever target "
     "produced it, so scan the target you mean before reading, and never present one "
     "target's snapshot as another's. `scan_target`'s result names the `target` that "
@@ -507,6 +509,64 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
             return {
                 "error": _safe_error(e, "describe_stig_content_sync"),
                 "hint": _HINT_STIG,
+            }
+    @server.tool(name="get_security_posture_report", annotations=_READ_LOCAL)
+    def _get_security_posture_report_impl(
+        snapshot_id: str,
+        target: str,
+        asset_ids: list[str],
+        evaluated_at: str | None = None,
+        max_age_hours: int = 168,
+        before_snapshot_id: str | None = None,
+        source_reports: list[dict] | None = None,
+        context_evidence: list[dict] | None = None,
+    ) -> dict:
+        """[READ] Project an explicit snapshot and asset inventory from the configured Twin.
+
+        Returns historical per-asset checks, findings, unknown reasons, selected and
+        whole-snapshot coverage, source locators and four independent security facts.
+        Serialized source/context claims remain unverified history. Missing identity,
+        applicability or collection data stays unknown. No scan, migration, remote
+        request, remediation or reference-file loading occurs. Error returns carry
+        a teaching hint. Current state and estate-wide compliance stay unknown.
+
+        Args:
+            snapshot_id: Exact existing snapshot ID; never selects latest implicitly.
+            target: Exact target recorded by the selected snapshot.
+            asset_ids: Distinct nonempty stored node IDs forming the selected inventory.
+            evaluated_at: Timezone-aware ISO evaluation time, or omit for now.
+            max_age_hours: Positive integer freshness interval in hours; default 168.
+            before_snapshot_id: Optional distinct earlier snapshot with the same target.
+            source_reports: Optional closed security_report_evidence v1 claim objects;
+                bind exact snapshot, UTC, state hash and asset. They prove no live state.
+            context_evidence: Optional serialized deployment_security_report or
+                permission_exposure_report v1 objects, projected as historical context.
+        """
+        from mcp.server.fastmcp.exceptions import ToolError
+        from vmware_policy import BudgetExceeded, PolicyDenied
+
+        try:
+            return t.get_security_posture_report(
+                snapshot_id,
+                target,
+                asset_ids,
+                evaluated_at=evaluated_at,
+                max_age_hours=max_age_hours,
+                before_snapshot_id=before_snapshot_id,
+                source_reports=source_reports,
+                context_evidence=context_evidence,
+            )
+        except PolicyDenied:
+            # The shared decorator audits this as denied, not error. Let the SDK
+            # produce a failed frame without exposing the configured rule text.
+            raise ToolError("Policy denied this report; inspect the matching audit/rule.") from None
+        except BudgetExceeded:
+            raise ToolError("Report request refused by budget; inspect local guard state.") from None
+        except Exception as e:
+            return {
+                "error": _safe_error(e, "get_security_posture_report"),
+                "hint": "Use exact snapshot/target/node IDs from the configured Twin; "
+                "check evidence schema and timezone-aware times. No automatic rescan occurs.",
             }
     # The docstrings above are the schema — see describe_tool_parameters.
     describe_tool_parameters(server._tool_manager._tools)

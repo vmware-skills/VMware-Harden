@@ -8,15 +8,38 @@ declared.
 
 from __future__ import annotations
 
+import functools
+from contextvars import ContextVar
+
 from vmware_policy import skill_name
 
 #: Tools that give their holder more than a role. Host-path tools are added by
 #: policy while a file root is set.
 ESCAPES = frozenset()
 
+# Only the new local report opts into explicit snapshot-target resolution.
+# The flag has no CLI/MCP argument and is restored before this call returns.
+_SNAPSHOT_TARGET: ContextVar[bool] = ContextVar("harden_snapshot_target", default=False)
+
+
+def _snapshot_target_scope(fn):
+    @functools.wraps(fn)
+    def wrapped(*args, **kwargs):
+        token = _SNAPSHOT_TARGET.set(True)
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _SNAPSHOT_TARGET.reset(token)
+
+    return wrapped
+
 
 def _target_name(target: str | None) -> str:
     """The target the connection layer would use for ``target`` (or the default)."""
+    if _SNAPSHOT_TARGET.get():
+        if type(target) is not str or not target:
+            raise ValueError("The local report requires an explicit snapshot target.")
+        return target
     # Scans borrow vmware-aiops' config (an optional extra); without it no target resolves.
     from vmware_aiops.config import load_config
 

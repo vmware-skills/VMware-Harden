@@ -102,7 +102,7 @@ Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`li
 
 输出中的 `catalog_coverage` 来自本机安装的 Harden 包，不是对本次机群输入的验证。
 
-输入始终标记 `verification: "unverified_input"`。agent 安装与注册计数仅为机群上下文，永不升级为资产事实、合规结论或缓解证据，所有态势事实保持 `unknown`。非法或内部合计不一致的摘要会被拒绝，不做取整或默认值。本功能不新增 MCP 工具，server 仍为 8 个。同一批次的发布顺序：先发 vmware-monitor 2.7.0，再发本 Harden 改动。
+输入始终标记 `verification: "unverified_input"`。agent 安装与注册计数仅为机群上下文，永不升级为资产事实、合规结论或缓解证据，所有态势事实保持 `unknown`。非法或内部合计不一致的摘要会被拒绝，不做取整或默认值。本上下文命令不新增 MCP 工具；含未发布的选定快照安全报告后，server 为9个。同一批次的发布顺序：先发 vmware-monitor 2.7.0，再发本 Harden 改动。
 
 测试：[本地测试与验收边界](TESTING-CN.md)。
 
@@ -117,3 +117,7 @@ Harden additive `security_posture` 分开暴露、缓解、补丁、基线；`li
 ## 产品/组件响应矩阵
 
 [产品/组件响应矩阵](skills/vmware-harden/references/component-matrices-CN.md).
+
+## 选定历史安全状态报告（未发布）
+
+[CLI/MCP、来源与未知语义](skills/vmware-harden/references/security-report-CN.md)。

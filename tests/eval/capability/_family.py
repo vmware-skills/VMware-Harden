@@ -63,6 +63,7 @@ FAMILY_TOOLS: dict[str, frozenset[str]] = {
     }),
     'vmware-harden': frozenset({
         'describe_stig_content_sync', 'get_baseline_rules', 'get_remediation',
+        'get_security_posture_report',
         'list_baselines', 'list_drift_events', 'list_stig_controls', 'list_violations',
         'scan_target',
     }),
