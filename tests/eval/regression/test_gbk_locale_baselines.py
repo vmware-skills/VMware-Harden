@@ -287,6 +287,14 @@ def test_every_text_read_in_the_package_declares_utf8():
             )
             if name not in ("open", "read_text", "write_text"):
                 continue
+            if (
+                isinstance(func, ast.Attribute)
+                and isinstance(func.value, ast.Name)
+                and func.value.id == "os"
+                and name == "open"
+            ):
+                # os.open returns a binary descriptor and takes flags, not a codec.
+                continue
             mode = ""
             for kw in node.keywords:
                 if kw.arg == "mode" and isinstance(kw.value, ast.Constant):
@@ -305,3 +313,27 @@ def test_every_text_read_in_the_package_declares_utf8():
         "codec and breaks on cp936/Shift-JIS/latin-1 hosts:\n  "
         + "\n  ".join(offenders)
     )
+
+
+@pytest.mark.parametrize(
+    "source,refused",
+    [
+        ('open("input")', True),
+        ('Path("input").open("r")', True),
+        ('open("input", "rb")', False),
+        ('os.open("input", os.O_RDONLY)', False),
+        ('Path("input").read_text(encoding="utf-8")', False),
+    ],
+)
+def test_encoding_sweep_distinguishes_binary_descriptors(tmp_path, monkeypatch, source, refused):
+    import sys
+
+    monkeypatch.setattr(sys.modules[__name__], "REPO_ROOT", tmp_path)
+    package = tmp_path / "vmware_harden"
+    package.mkdir()
+    (package / "sample.py").write_text(source, encoding="utf-8")
+    if refused:
+        with pytest.raises(AssertionError, match="text I/O without encoding"):
+            test_every_text_read_in_the_package_declares_utf8()
+    else:
+        test_every_text_read_in_the_package_declares_utf8()

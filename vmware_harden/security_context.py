@@ -148,6 +148,6 @@ def context_reports(values, *, target, snapshot, evaluated_at):
                     }
                 row["historical_privileges"] = dict(privileges)
                 row["status"] = "provided"
-        except (ValueError, TypeError, KeyError, AttributeError):
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
             row.update(status="unknown", reason_code="invalid_context_report")
     return out

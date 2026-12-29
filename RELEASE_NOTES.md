@@ -1,3 +1,15 @@
+## Unreleased — Historical report input errors
+
+`report security` refuses special evidence files before reading and checks the
+opened file's type and identity. A FIFO replacement cannot block the POSIX open;
+the existing 1 MiB limit and duplicate-key rejection remain in force. UTC
+normalization outside the datetime range now follows the existing fixed
+evaluation error or unknown optional-source/context result.
+
+中文：`report security` 在读取前拒绝特殊证据文件，并核已打开文件的类型和身份；
+POSIX 下替换成 FIFO 不会阻塞打开。保留 1 MiB 上限及重复键拒绝。超出 datetime
+范围的 UTC 归一化沿用固定求值错误，或将可选来源/上下文标为 unknown。
+
 ## v1.24.0 (2026-12-29) — Historical security report and refusal frames
 
 Existing MCP callbacks now return SDK failure frames for Policy or budget refusals,
