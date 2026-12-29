@@ -40,7 +40,7 @@ AI 原生的 VMware 合规与基线核查工具，`vmware-*` skill 家族成员�
 需要 Python `>=3.10` 和 `uv`。
 
 ```bash
-uv tool install "vmware-harden[collectors]==1.23.0"
+uv tool install "vmware-harden[collectors]==1.24.0"
 vmware-harden --help
 ```
 
@@ -55,10 +55,10 @@ vmware-harden --help
 # scan 依赖 collectors extra：harden 通过 vmware-aiops / vmware-storage /
 # vmware-nsx-security 读取清单，而 `uv tool install` 为每个工具单独建环境——
 # 单独安装这些兄弟包，harden 是 import 不到的。
-uv tool install "vmware-harden[collectors]==1.23.0"
+uv tool install "vmware-harden[collectors]==1.24.0"
 
 # 只在已有 twin DB 上出报告，则不需要 collectors：
-#   uv tool install vmware-harden==1.23.0
+#   uv tool install vmware-harden==1.24.0
 
 # 列出内置基线
 vmware-harden baseline list
@@ -171,7 +171,7 @@ VM 安全采集读取 `isolation.tools.copy.disable` 与 `isolation.tools.paste.
   "mcpServers": {
     "vmware-harden": {
       "command": "uvx",
-      "args": ["--from", "vmware-harden[collectors]==1.23.0", "vmware-harden-mcp"],
+      "args": ["--from", "vmware-harden[collectors]==1.24.0", "vmware-harden-mcp"],
       "env": {
         "VMWARE_AIOPS_CONFIG": "~/.vmware-aiops/config.yaml"
       }
@@ -418,7 +418,7 @@ VMware Skills 家族包含 14 个 MCP Server 和共享 Policy 库。按职责选
 
 生产可用的合规平台：**9 个内置基线**（CIS ESXi 8.0/9.0、vSphere SCG v8/v9、**等保 2.0 三级**、PCI-DSS 4.0、
 **EU NIS2**、**BSI IT-Grundschutz**）、**99 条规则**、面向 ESXi 与 vCenter build 号的 **VMSA 已知漏洞比对**、多 vCenter Twin、drift 检测、
-**LLM Remediation Advisor**、带 8 个受审计工具的 **MCP server**、Web dashboard，以及
+**LLM Remediation Advisor**、带 9 个受审计工具的 **MCP server**、Web dashboard，以及
 `vmware-harden doctor` 环境诊断。
 
 ### 架构

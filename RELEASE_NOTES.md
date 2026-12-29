@@ -1,4 +1,4 @@
-## Unreleased — legacy MCP refusal frames
+## v1.24.0 (2026-12-29) — Historical security report and refusal frames
 
 Existing MCP callbacks now return SDK failure frames for Policy or budget refusals,
 with fixed recovery guidance. Guard decisions and their single audit row retain
@@ -9,7 +9,7 @@ exceptions keep the existing sanitized error and teaching hint.
 保留原 guard 判定及唯一审计。成功数据含 `Error` 仍为成功；普通异常沿用现有
 消毒错误和补救 hint。
 
-## Unreleased — selected historical security report
+### Selected historical security report
 
 Add `report security` / `get_security_posture_report` for explicit local snapshot,
 target and asset inventory. Preserve historical findings and coverage, unknown
@@ -19,6 +19,10 @@ security facts. The new path opens Twin read-only and does not rescan or migrate
 中文：新增明确本地快照、target、资产清单的 `report security` /
 `get_security_posture_report`；保留历史发现/覆盖、未知来源与身份缺口，可选来源及
 上下文标记未验证历史，四事实分列。新路径只读 Twin，不重扫或迁移。
+
+Validation: historical-report Windows acceptance and exact-source SDK controls are reused. Final-version package checks are recorded separately. Historical producer coverage (Issue74), Windows reruns of legacy refusal callbacks and actual backend validation remain untested; source gaps continue as unknown.
+
+中文：复用历史报告 Windows 验收及准确源码 SDK 对照，最终版本包另核。真实历史 producer（Issue74）、旧拒绝 callback 的新版 Windows 重验与真实后端验收仍未测；来源缺项继续 unknown。
 
 ## v1.23.0 (2026-12-21) — Evidence-aware reports and component coverage
 

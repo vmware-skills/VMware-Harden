@@ -537,7 +537,7 @@ def test_real_policy_denial_precedes_database_read_and_audits_once(database, tmp
     rules.write_text(
         "deny:\n  - name: report-stop\n    operations: [get_security_posture_report]\n"
         "    environments: [local]\n    reason: dedicated local report refusal\n"
-    )
+    , encoding="utf-8")
     monkeypatch.setattr(policy, "_engine", policy.PolicyEngine(rules))
     audit_path = tmp_path / "audit.db"
     monkeypatch.setattr(audit, "_DEFAULT_DB", audit_path)
