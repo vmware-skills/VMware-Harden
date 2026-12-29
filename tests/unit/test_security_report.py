@@ -696,3 +696,178 @@ def test_target_limited_role_uses_explicit_report_scope_without_connection_profi
     for target in ["lab", None]:
         with pytest.raises(FileNotFoundError):
             policy_roles._target_name(target)
+
+
+_EXTREME_TIMES = ["0001-01-01T00:00:00+01:00", "9999-12-31T23:59:59-01:00"]
+
+
+@pytest.mark.parametrize("stamp", _EXTREME_TIMES)
+@pytest.mark.parametrize("lane", ["evaluation", "source", "context"])
+@pytest.mark.parametrize("format", ["json", "text"])
+def test_cli_extreme_utc_times_keep_fixed_error_or_unknown(database, tmp_path, stamp, lane, format):
+    from typer.testing import CliRunner
+
+    from vmware_harden.cli.report import app
+
+    args = ["security", "--db", str(database), "--snapshot", "s", "--target", "lab",
+            "--asset-id", IDS[0], "--format", format]
+    if lane == "evaluation":
+        args += ["--evaluated-at", stamp]
+    else:
+        args += ["--evaluated-at", NOW.isoformat()]
+        payload = source_for(database) if lane == "source" else {
+            "schema_version": 1, "kind": "deployment_security_report",
+            "report_id": "11111111-1111-4111-8111-111111111111", "checks": [],
+        }
+        payload["observed_at_utc" if lane == "source" else "generated_at_utc"] = stamp
+        path = tmp_path / "evidence.json"
+        path.write_text(json.dumps([payload]), encoding="utf-8")
+        args += ["--sources" if lane == "source" else "--context", str(path)]
+    before = hashlib.sha256(database.read_bytes()).hexdigest()
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == (2 if lane == "evaluation" else 0), result.exception
+    assert "Traceback" not in result.output and "OverflowError" not in result.output
+    if lane == "evaluation":
+        assert "Cannot report security" in result.output
+    else:
+        value = json.loads(result.stdout.split("\n", 1)[1] if format == "text" else result.stdout)
+        assert value["selected_coverage"]["requested_assets"] == 1
+        assert value["current_effective"] == "unknown"
+        diagnostic = json.dumps(value)
+        assert "invalid" in diagnostic or "source_time_requires_timezone" in diagnostic
+    assert hashlib.sha256(database.read_bytes()).hexdigest() == before
+
+
+@pytest.mark.parametrize("field", ["sources", "context"])
+@pytest.mark.parametrize("replace_after_stat", [False, True])
+def test_cli_evidence_fifo_is_refused_before_read(database, tmp_path, field, replace_after_stat):
+    import os
+    import subprocess
+    import sys
+
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("Host has no FIFO support")
+    path = tmp_path / "evidence.json"
+    if replace_after_stat:
+        path.write_text("[]", encoding="utf-8")
+    else:
+        os.mkfifo(path)
+    script = '''
+import os, sys
+from pathlib import Path
+from vmware_harden.cli.report import app
+if sys.argv[1] == 'race':
+    original = os.open
+    selected = Path(sys.argv[2])
+    def replace(path, flags, *args, **kwargs):
+        if Path(path) == selected:
+            selected.unlink()
+            os.mkfifo(selected)
+        return original(path, flags, *args, **kwargs)
+    os.open = replace
+sys.argv = ['report', 'security', '--db', sys.argv[3], '--snapshot', 's',
+            '--target', 'lab', '--asset-id', 'lab::good', '--' + sys.argv[4], sys.argv[2]]
+app()
+'''
+    before = hashlib.sha256(database.read_bytes()).hexdigest()
+    run = subprocess.run(
+        [sys.executable, "-c", script, "race" if replace_after_stat else "fifo",
+         str(path), str(database), field], capture_output=True, text=True, timeout=8,
+    )
+    assert run.returncode == 2, (run.stdout, run.stderr)
+    assert "Cannot report security" in run.stderr
+    assert "Traceback" not in run.stderr
+    assert hashlib.sha256(database.read_bytes()).hexdigest() == before
+
+
+@pytest.mark.parametrize("field", ["sources", "context"])
+@pytest.mark.parametrize(
+    "body", ["[]", '[{"same":1,"same":2}]', "[" + " " * (1024 * 1024) + "]"],
+    ids=["ordinary", "duplicate", "oversized"],
+)
+def test_cli_evidence_regular_file_contract(database, tmp_path, field, body):
+    from typer.testing import CliRunner
+
+    from vmware_harden.cli.report import app
+
+    path = tmp_path / "evidence.json"
+    path.write_text(body, encoding="utf-8")
+    before = hashlib.sha256(database.read_bytes()).hexdigest()
+    result = CliRunner().invoke(app, [
+        "security", "--db", str(database), "--snapshot", "s", "--target", "lab",
+        "--asset-id", IDS[0], "--" + field, str(path), "--evaluated-at", NOW.isoformat(),
+    ])
+    assert result.exit_code == (0 if body == "[]" else 2)
+    assert "Traceback" not in result.output
+    assert path.read_text(encoding="utf-8") == body
+    assert hashlib.sha256(database.read_bytes()).hexdigest() == before
+
+
+@pytest.mark.parametrize("stamp", _EXTREME_TIMES)
+def test_sdk_time_boundaries_preserve_failure_frames_audit_and_database(database, tmp_path, stamp):
+    import asyncio
+    import os
+    import sqlite3
+    import sys
+
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    home, ops = tmp_path / "home", tmp_path / "ops"
+    home.mkdir()
+    ops.mkdir()
+    (ops / "rules.yaml").write_text("deny: []\n", encoding="utf-8")
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith(("VMWARE_", "VCENTER_", "OPS_", "PYTHONPATH"))
+           and k != "PYTHONHOME"}
+    env.update(HOME=str(home), USERPROFILE=str(home), OPS_HOME=str(ops),
+               VMWARE_HARDEN_DB=str(database))
+    source = source_for(database)
+    source["observed_at_utc"] = stamp
+    context = {"schema_version": 1, "kind": "deployment_security_report",
+               "report_id": "11111111-1111-4111-8111-111111111111",
+               "generated_at_utc": stamp, "checks": []}
+    common = {"snapshot_id": "s", "target": "lab", "asset_ids": [IDS[0]],
+              "evaluated_at": NOW.isoformat()}
+    cases = [common, {**common, "evaluated_at": stamp},
+             {**common, "source_reports": [source]}, {**common, "context_evidence": [context]}]
+    before = hashlib.sha256(database.read_bytes()).hexdigest()
+
+    async def call():
+        frames = []
+        with (tmp_path / "stderr.log").open("w", encoding="utf-8") as stderr:
+            params = StdioServerParameters(
+                command=sys.executable,
+                args=["-c", "from vmware_harden.mcp_server.server import main; main()"],
+                env=env, cwd=str(tmp_path),
+            )
+            async with stdio_client(params, errlog=stderr) as (reader, writer):
+                async with ClientSession(reader, writer) as session:
+                    await session.initialize()
+                    for arguments in cases:
+                        frames.append(
+                            await session.call_tool("get_security_posture_report", arguments)
+                        )
+        return frames
+
+    frames = asyncio.run(asyncio.wait_for(call(), timeout=60))
+    assert [frame.isError for frame in frames] == [False, True, False, False]
+    for index, frame in enumerate(frames):
+        assert "Traceback" not in frame.model_dump_json()
+        assert "OverflowError" not in frame.model_dump_json()
+        if index != 1:
+            value = frame.structuredContent
+            if value is None:
+                value = json.loads(frame.content[0].text)
+            assert value["current_effective"] == "unknown"
+            if index == 2:
+                assert value["source_inputs"][0]["status"] == "unknown"
+            if index == 3:
+                assert value["context_reports"][0]["status"] == "unknown"
+    with sqlite3.connect(f"file:{ops / 'audit.db'}?mode=ro", uri=True) as connection:
+        rows = connection.execute(
+            "SELECT tool,status,surface FROM audit_log ORDER BY id"
+        ).fetchall()
+    assert rows == [("get_security_posture_report", status, "mcp-stdio")
+                    for status in ["ok", "error", "ok", "ok"]]
+    assert hashlib.sha256(database.read_bytes()).hexdigest() == before

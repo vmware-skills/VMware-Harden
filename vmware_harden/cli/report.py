@@ -181,6 +181,8 @@ def security(
 ) -> None:
     """Read recorded coverage, findings and four separate security facts without rescanning."""
     import json
+    import os
+    import stat
     from pathlib import Path
 
     from vmware_harden.security_report import SecurityReportError, report_from_file
@@ -197,7 +199,18 @@ def security(
                 result[key] = value
             return result
 
-        with Path(path).expanduser().open(mode="rb") as handle:
+        selected = Path(path).expanduser()
+        expected = selected.stat()
+        if not stat.S_ISREG(expected.st_mode):
+            raise ValueError
+        # A replacement FIFO must not block at open before descriptor validation.
+        flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+        with os.fdopen(os.open(selected, flags), "rb") as handle:
+            opened = os.fstat(handle.fileno())
+            if not stat.S_ISREG(opened.st_mode) or (
+                opened.st_dev, opened.st_ino
+            ) != (expected.st_dev, expected.st_ino):
+                raise ValueError
             raw = handle.read(1024 * 1024 + 1)
         if len(raw) > 1024 * 1024:
             raise ValueError

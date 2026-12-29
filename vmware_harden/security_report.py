@@ -55,7 +55,10 @@ def _aware(value, *, naive_utc=False):
         if not naive_utc:
             raise SecurityReportError("Use an explicit timezone for report evaluation time.")
         parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+    try:
+        return parsed.astimezone(timezone.utc)
+    except OverflowError:
+        raise SecurityReportError("UTC time is outside the supported range.") from None
 
 
 def _schema(twin):

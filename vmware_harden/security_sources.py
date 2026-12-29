@@ -69,7 +69,7 @@ def _time(value):
         if parsed.tzinfo is None or parsed.utcoffset() is None:
             raise ValueError
         return parsed.astimezone(timezone.utc)
-    except (TypeError, ValueError, AttributeError):
+    except (TypeError, ValueError, AttributeError, OverflowError):
         raise SourceContractError("source_time_requires_timezone") from None
 
 
