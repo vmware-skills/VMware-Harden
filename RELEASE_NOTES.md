@@ -1,3 +1,14 @@
+## Unreleased — legacy MCP refusal frames
+
+Existing MCP callbacks now return SDK failure frames for Policy or budget refusals,
+with fixed recovery guidance. Guard decisions and their single audit row retain
+existing behavior. Successful data containing `Error` remains successful; ordinary
+exceptions keep the existing sanitized error and teaching hint.
+
+中文：既有 MCP callback 对 Policy/预算拒绝返回 SDK 失败帧和固定补救指引，
+保留原 guard 判定及唯一审计。成功数据含 `Error` 仍为成功；普通异常沿用现有
+消毒错误和补救 hint。
+
 ## Unreleased — selected historical security report
 
 Add `report security` / `get_security_posture_report` for explicit local snapshot,
