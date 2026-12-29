@@ -111,7 +111,7 @@ def main():
         threading.setprofile(None)
         (work / "counters.json").write_text(
             json.dumps({"tool_body_entries": counts, "network_attempts": len(network)})
-        )
+        , encoding="utf-8")
 
     atexit.register(finish)
     sys.setprofile(profile)

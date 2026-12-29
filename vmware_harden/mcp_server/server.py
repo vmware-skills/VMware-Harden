@@ -593,9 +593,6 @@ def build_server(db_path: str | Path = "~/.vmware-harden/twin.duckdb") -> FastMC
             context_evidence: Optional serialized deployment_security_report or
                 permission_exposure_report v1 objects, projected as historical context.
         """
-        from mcp.server.fastmcp.exceptions import ToolError
-        from vmware_policy import BudgetExceeded, PolicyDenied
-
         try:
             return t.get_security_posture_report(
                 snapshot_id,

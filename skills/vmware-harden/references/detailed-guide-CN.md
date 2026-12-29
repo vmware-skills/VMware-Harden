@@ -418,7 +418,7 @@ VMware Skills 家族包含 14 个 MCP Server 和共享 Policy 库。按职责选
 
 生产可用的合规平台：**9 个内置基线**（CIS ESXi 8.0/9.0、vSphere SCG v8/v9、**等保 2.0 三级**、PCI-DSS 4.0、
 **EU NIS2**、**BSI IT-Grundschutz**）、**99 条规则**、面向 ESXi 与 vCenter build 号的 **VMSA 已知漏洞比对**、多 vCenter Twin、drift 检测、
-**LLM Remediation Advisor**、带 8 个受审计工具的 **MCP server**、Web dashboard，以及
+**LLM Remediation Advisor**、带 9 个受审计工具的 **MCP server**、Web dashboard，以及
 `vmware-harden doctor` 环境诊断。
 
 ### 架构
