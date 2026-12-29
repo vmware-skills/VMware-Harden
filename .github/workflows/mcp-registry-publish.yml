@@ -18,7 +18,7 @@ jobs:
       - name: Checkout approved release tag
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: v1.23.0
+          ref: v1.24.0
           persist-credentials: false
       - name: Verify approved source, namespace and published package
         shell: bash
@@ -26,18 +26,18 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import hashlib, json, pathlib, subprocess, tomllib, urllib.request
-          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == 'e11e4b87420b524bf6d59eb329974447e1c80937'
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == 'f86d7c780694eb6f7f4462a2c93a392b51503eaf'
           s = json.loads(pathlib.Path('server.json').read_text())
           assert s['name'] == 'io.github.vmware-skills/vmware-harden'
           assert s['repository']['url'] == 'https://github.com/vmware-skills/VMware-Harden'
-          assert s['version'] == '1.23.0'
+          assert s['version'] == '1.24.0'
           assert len(s['packages']) == 1
           p = s['packages'][0]
-          assert (p['registryType'], p['identifier'], p['version']) == ('pypi', 'vmware-harden', '1.23.0')
-          assert tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version'] == '1.23.0'
-          r = json.load(urllib.request.urlopen('https://pypi.org/pypi/vmware-harden/1.23.0/json', timeout=30))
-          assert r['info']['version'] == '1.23.0'
-          expected = {'vmware_harden-1.23.0-py3-none-any.whl': '45ea4ecf3ff1589b4e3049c7f990cecef7238a016ec07df4a2226321c637d44d', 'vmware_harden-1.23.0.tar.gz': '24eb8a650fb485d278c8267e750f6e857142c27cc9a6a17492d4adaefac92fcb'}
+          assert (p['registryType'], p['identifier'], p['version']) == ('pypi', 'vmware-harden', '1.24.0')
+          assert tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version'] == '1.24.0'
+          r = json.load(urllib.request.urlopen('https://pypi.org/pypi/vmware-harden/1.24.0/json', timeout=30))
+          assert r['info']['version'] == '1.24.0'
+          expected = {'vmware_harden-1.24.0-py3-none-any.whl': 'ff572ec12dabe85b8938fc4857259f54f0c5aa48b865147876afbc3ae8c9dad3', 'vmware_harden-1.24.0.tar.gz': '55d79103c3e4d370a7e4837d0d199bfe9e23d018b63da5b8375b835338b03ed1'}
           actual = {f['filename']: f['digests']['sha256'] for f in r['urls'] if not f['yanked']}
           assert actual == expected
           print('Approved commit, server namespace/version and public PyPI artifact digests match')
